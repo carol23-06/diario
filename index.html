@@ -113,11 +113,11 @@ const KEY="nuestro-diario-v1",$=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const seed=()=>({albums:[{id:"advent",name:"Calendario de adviento",emoji:"🎄",desc:"24 sorpresas para descubrir en nuestro diciembre. Cada día, un detalle, reto o juego.",type:"advent"}],
 entries:[{id:"advent-1",album:"advent",day:1,title:"¿Cuánto nos conocemos?",points:0,photos:[],answer:"",
-text:"Hoy vamos a descubrir cuánto nos conocemos, pero sobre todo cuánto nos observamos.\n\nLeer las preguntas y escribir a quién crees que le pega más. ¡No vale cambiar ni hablar sobre las preguntas!\n\nPor cada pregunta que coincidamos, un besito 💋. Los besos se acumulan y se canjean después por cosas de más valor.\n\n1. ¿Quién es más probable que se ría en un momento serio?\n2. ¿Quién se enfada antes?\n3. ¿Quién pide perdón primero?\n4. ¿Quién sobreviviría mejor en una isla desierta?\n5. ¿Quién gastaría más dinero si le tocara la lotería?\n6. ¿Quién se quedaría dormida viendo una película?\n7. ¿Quién organizaría un viaje?"}],rewards:[]});
-let S={albums:[],entries:[],rewards:[]},R={albums:[],entries:[],rewards:[]},user=null,auth,fdb,unsubs=[];
-const j=o=>JSON.stringify(o,Object.keys(o).sort());
+text:"Hoy vamos a descubrir cuánto nos conocemos, pero sobre todo cuánto nos observamos.\n\nLeer las preguntas y escribir a quién crees que le pega más. ¡No vale cambiar ni hablar sobre las preguntas!\n\nPor cada pregunta que coincidamos, un besito 💋. Los besos se acumulan y se canjean después por cosas de más valor.\n\n1. ¿Quién es más probable que se ría en un momento serio?\n2. ¿Quién se enfada antes?\n3. ¿Quién pide perdón primero?\n4. ¿Quién sobreviviría mejor en una isla desierta?\n5. ¿Quién gastaría más dinero si le tocara la lotería?\n6. ¿Quién se quedaría dormida viendo una película?\n7. ¿Quién organizaría un viaje?"}],rewards:[],juego:[]});
+let S={albums:[],entries:[],rewards:[],juego:[]},R={albums:[],entries:[],rewards:[],juego:[]},user=null,auth,fdb,unsubs=[];
+const j=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
 const save=()=>{
-  for(const n of ["albums","entries","rewards"]){
+  for(const n of ["albums","entries","rewards","juego"]){
     for(const it of S[n]){if(!it.id)it.id="r"+Date.now()+Math.random().toString(36).slice(2,6);
       const r=R[n].find(x=>x.id===it.id);
       if(!r||j(r)!==j(it)){const d={...it};delete d.id;setDoc(doc(fdb,n,it.id),d).catch(()=>alert("No se pudo guardar. ¿Foto demasiado pesada o sin permiso?"))}}
@@ -129,19 +129,19 @@ let view={album:null,tab:"dias"};
 const earned=()=>S.entries.reduce((n,e)=>n+(+e.points||0),0),spent=()=>S.rewards.filter(r=>r.done).reduce((n,r)=>n+(+r.cost||0),0);
 
 function renderApp(){
-  $("#hearts").style.display=view.album==="__aniv"?"block":"none";
+  $("#hearts").style.display=view.album==="__aniv"||view.album==="__tl"?"block":"none";
   if(view.album==="__aniv")return renderAniv();
   if(view.album==="__tl")return renderTL();
   if(view.album==="__juegos")return renderJuegos();
   const a=S.albums.find(x=>x.id===view.album),el=$("#app");let h="";$("#snow").style.display=a&&a.type==="advent"?"block":"none";
   if(!a){
     const big=(attr,cls,em,name,sub)=>`<button class="card alb" ${attr}><div class="cover ${cls}">${em}</div><div class="t"><h3>${name}</h3><small>${sub}</small></div></button>`;
-    const adv0=S.albums.find(x=>x.type==="advent"),d0=diasLock(),nTL=S.entries.filter(e=>e.album==="timeline").length,cg=cuenta(),ug=JUEGOS.filter(g=>g.req<=cg.total).length;
+    const adv0=S.albums.find(x=>x.type==="advent"),d0=diasLock(),nTL=S.entries.filter(e=>e.album==="timeline").length,ug=desbloq().length;
     h=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Los días que no queremos olvidar</p><div class="orn">✦ ✦ ✦</div></div><div class="grid">`+
     big('id="lockA"',"lockc",d0>0?"🔒":"🎂",esc(LOCK.nombre),d0>0?"Se abre en "+d0+(d0===1?" día":" días"):"¡Ya se puede abrir!")+
     (adv0?big(`data-a="${esc(adv0.id)}"`,"advc",esc(adv0.emoji||"🎄"),esc(adv0.name),S.entries.filter(e=>e.album===adv0.id).length+" de 24 días"):"")+
-    big('data-a="__tl"',"tlc","🕰️","Nuestra línea del tiempo",nTL+(nTL===1?" recuerdo":" recuerdos"))+
-    big('data-a="__juegos"',"gamec","🎮","Juegos",ug+" de "+JUEGOS.length+" desbloqueados")+
+    big('data-a="__tl"',"tlc","🕰️","Nuestra línea del tiempo","Nuestros días, año a año")+
+    big('data-a="__juegos"',"gamec","🎮","Juegos",ug+" de 7 desbloqueados")+
     `</div>
     <footer><button class="btn" id="out">Salir</button><button class="btn" id="exp">Exportar copia</button><button class="btn" id="imp">Importar copia</button><input type="file" id="impf" accept=".json" hidden><p>Todo se sincroniza entre vosotras. Exporta una copia de vez en cuando por si acaso.</p></footer>`;
   }else{
@@ -176,7 +176,7 @@ function bind(a){
   on("#addR",()=>modal("Nuevo premio",[["title","Premio"],["cost","Coste en besitos","number"]],{},v=>{if(v.title)S.rewards.push({id:"r"+Date.now(),title:v.title,cost:+v.cost||0,done:false})}));
   on("#exp",()=>{const b=new Blob([JSON.stringify(S)],{type:"application/json"}),u=document.createElement("a");u.href=URL.createObjectURL(b);u.download="nuestro-diario.json";u.click()});
   on("#imp",()=>$("#impf").click());const f=$("#impf");
-  if(f)f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(d.albums&&d.entries){S=d;save()}}catch(e){alert("Archivo no válido")}};
+  if(f)f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(d.albums&&d.entries){S={rewards:[],juego:[],...d};save()}}catch(e){alert("Archivo no válido")}};
 }
 function openLock(){const d=diasLock(),b=$("#mbox");
   b.innerHTML=d>0?`<div style="text-align:center"><div style="font-size:46px">🔒</div><h2 style="font-size:32px">Todavía no</h2><p style="color:var(--mute)">Este regalo se abre el 7 de enero</p><div class="n" style="font-family:'Cormorant Garamond',serif;font-size:84px;color:var(--rose);line-height:1">${d}</div><div>${d===1?"día":"días"} para el gran día</div></div><div class="acts" style="justify-content:center"><button class="btn p" id="cn">Vale</button></div>`:`<h2 style="font-size:32px">${esc(LOCK.titulo)}</h2><div class="txt">${esc(LOCK.texto||"Pronto…")}</div><div class="acts"><button class="btn p" id="cn">Cerrar</button></div>`;
@@ -238,23 +238,47 @@ function modal(title,fields,init,onSave,del,photos){
 }
 for(let i=0;i<22;i++){const s=document.createElement("i");s.textContent="❄";s.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*15}s`;$("#snow").appendChild(s)}
 const TIPOS={recuerdo:{e:"💗",n:"Recuerdo o quedada"},especial:{e:"⭐",n:"Cita especial",c:1},virtual:{e:"💻",n:"Cita virtual",c:1},regalo:{e:"🎁",n:"Regalo",c:1}};
-// Juegos: req = puntos necesarios. Cuando los tengamos: {req:3,ico:"🎲",nombre:"...",desc:"..."}
-const JUEGOS=[{req:3},{req:6},{req:10},{req:15},{req:20}];
-// ===== PUNTOS PARA DESBLOQUEAR JUEGOS =====
-// Todo suma. Cuánto suma cada tipo se decide aquí (admite decimales, p. ej. 0.5).
-const PESOS={recuerdo:1,especial:1,virtual:1,regalo:1};
-const rd=v=>Math.round(v*100)/100;
-function cuenta(){const l=S.entries.filter(e=>e.album==="timeline");
-  const c={};for(const t in PESOS)c[t]=l.filter(e=>(e.tipo||"recuerdo")===t).length+(t==="especial"?1:0); // +1: el aniversario
-  c.total=rd(Object.keys(PESOS).reduce((a,t)=>a+c[t]*PESOS[t],0));return c}
+// ===== JUEGOS, PUNTOS Y CANJEABLES =====
+// Cada juego da puntos comunes e individuales (× mult). Se abre el siguiente cuando las dos superáis NIVEL_REQ.
+const GAMES=[1,1.5,2,3,4,5,7].map((m,i)=>({id:"g"+(i+1),n:"Juego "+(i+1),ico:["🎲","🧩","🎯","🃏","🏁","🎪","👑"][i],mult:m}));
+const NIVEL_REQ=3;
+const myId=()=>user&&user.uid;
+const estado=()=>S.juego.find(x=>x.id==="estado")||{id:"estado",comunes:0,ind:{},niveles:{}};
+const lv=(g,u)=>((estado().niveles||{})[g]||{})[u]||0;
+const lvP=g=>Math.max(0,...Object.entries((estado().niveles||{})[g]||{}).filter(([u])=>u!==myId()).map(([,v])=>v));
+const abierto=i=>i===0||(lv(GAMES[i-1].id,myId())>=NIVEL_REQ&&lvP(GAMES[i-1].id)>=NIVEL_REQ);
+const desbloq=()=>GAMES.filter((g,i)=>abierto(i));
+// Para los juegos futuros: registrarPartida("g1",{nivel:2,comunes:30,ind:20})
+window.registrarPartida=(gid,{nivel=0,comunes=0,ind=0})=>{const g=GAMES.find(x=>x.id===gid),e=JSON.parse(JSON.stringify(estado())),me=myId();
+  e.ind=e.ind||{};e.niveles=e.niveles||{};e.niveles[gid]=e.niveles[gid]||{};
+  e.comunes=(e.comunes||0)+Math.round(comunes*g.mult);e.ind[me]=(e.ind[me]||0)+Math.round(ind*g.mult);e.niveles[gid][me]=Math.max(e.niveles[gid][me]||0,nivel);
+  const i=S.juego.findIndex(x=>x.id==="estado");i<0?S.juego.push(e):S.juego[i]=e;save()};
+function seedC(){const me=myId();let ch=false;const add=o=>{if(!S.juego.find(x=>x.id===o.id)){S.juego.push({canjeado:false,desc:"",...o});ch=true}};
+  [2000,3500,5000,8000,12000].forEach((c,i)=>add({id:"plan"+(i+1),tipo:"plan",titulo:"Plan futuro "+(i+1)+" (por definir)",coste:c}));
+  if(me)[150,250,400,600,900].forEach((c,i)=>add({id:"ind-"+me+"-"+(i+1),tipo:"ind",owner:me,titulo:"Recompensa "+(i+1)+" (por definir)",coste:c}));
+  if(ch)save();return ch}
+function editItem(id,renew){const x=S.juego.find(o=>o.id===id);
+  modal(renew?"Renovar":"Editar",[["titulo","Título"],["desc","Descripción","area"],["coste","Coste en puntos","number"]],x,v=>{x.titulo=v.titulo||x.titulo;x.desc=v.desc||"";x.coste=+v.coste||x.coste;if(renew)x.canjeado=false})}
 function renderJuegos(){
-  $("#snow").style.display="none";const c=cuenta();
-  $("#app").innerHTML=`<button class="back" id="bk">← Volver</button><div class="head"><h2>🎮 Juegos</h2><p>Se van desbloqueando poco a poco con todo lo que guardéis en la línea del tiempo: recuerdos, citas y regalos.</p></div>
-  <div class="card jar"><div class="n">${c.total}</div><div>puntos acumulados</div><small style="color:var(--mute)">${Object.entries(TIPOS).map(([k,t])=>t.e+" "+c[k]).join(" · ")}</small></div>
-  <div class="grid" style="margin-top:22px">${JUEGOS.map((g,i)=>{const ok=g.req<=c.total;
-    return ok?`<div class="card entry" style="text-align:center;margin:0"><div style="font-size:44px">${esc(g.ico||"🎲")}</div><h3>${esc(g.nombre||"Próximamente")}</h3><p style="color:var(--mute);margin:4px 0 0">${esc(g.desc||"¡Desbloqueado! Muy pronto estará listo.")}</p></div>`
-    :`<div class="card entry" style="text-align:center;margin:0;opacity:.8"><div style="font-size:44px">🔒</div><h3>Juego sorpresa ${i+1}</h3><p style="color:var(--mute);margin:4px 0 0">Faltan ${rd(g.req-c.total)} ${rd(g.req-c.total)===1?"punto":"puntos"}</p><div class="bar"><i style="width:${Math.min(100,Math.round(c.total/g.req*100))}%"></i></div></div>`}).join("")}</div>`;
-  $("#bk").onclick=()=>{view.album=null;render()};
+  if(seedC())return;
+  $("#snow").style.display="none";const e=estado(),me=myId(),t=view.jt==="canj"?"canj":"jue";
+  const par=Object.entries(e.ind||{}).filter(([u])=>u!==me).reduce((a,[,v])=>Math.max(a,v),0),mine=(e.ind||{})[me]||0;
+  let h=`<button class="back" id="bk">← Volver</button><div class="head"><h2>🎮 Juegos</h2><p>Superad niveles juntas, ganad puntos y canjeadlos por planes y recompensas.</p></div>
+  <div class="card jar"><div class="n">${e.comunes||0}</div><div>puntos comunes</div><small style="color:var(--mute)">Tus puntos individuales: ${mine} · Pareja: ${par}</small></div>
+  <div class="tabs"><button data-jt="jue" class="${t==="jue"?"on":""}">Juegos</button><button data-jt="canj" class="${t==="canj"?"on":""}">Canjeables</button></div>`;
+  const item=(x,edit,bal)=>`<div class="card entry" style="margin:0 0 12px;${x.canjeado?"opacity:.7":""}"><h3 style="font-size:26px">${x.canjeado?"✅ ":""}${esc(x.titulo)}</h3>${x.desc?`<div class="txt" style="color:var(--mute)">${esc(x.desc)}</div>`:""}<div class="meta">${x.coste} puntos</div>${edit?`<div class="acts" style="justify-content:flex-start">${x.canjeado?`<button class="btn p" data-rn="${esc(x.id)}">Renovar</button>`:`<button class="btn p" data-cj="${esc(x.id)}" ${bal<x.coste?'disabled style="opacity:.5"':""}>Canjear</button><button class="btn" data-ed="${esc(x.id)}">Editar</button>`}</div>`:""}</div>`;
+  if(t==="jue")h+=`<div class="grid">${GAMES.map((g,i)=>abierto(i)?`<div class="card entry" style="text-align:center;margin:0"><div style="font-size:44px">${g.ico}</div><h3>${g.n}</h3><div class="meta">Recompensas ×${g.mult}</div><p style="color:var(--mute);margin:6px 0 0">Tú: nivel ${lv(g.id,me)} · Pareja: nivel ${lvP(g.id)}</p><small style="color:var(--mute)">Muy pronto podréis jugar</small></div>`
+    :`<div class="card entry" style="text-align:center;margin:0;opacity:.8"><div style="font-size:44px">🔒</div><h3>${g.n}</h3><div class="meta">Recompensas ×${g.mult}</div><p style="color:var(--mute);margin:6px 0 0">Las dos tenéis que superar el nivel ${NIVEL_REQ} del ${GAMES[i-1].n}</p><small style="color:var(--mute)">Tú: ${lv(GAMES[i-1].id,me)} · Pareja: ${lvP(GAMES[i-1].id)}</small></div>`).join("")}</div>`;
+  else{const pl=S.juego.filter(x=>x.tipo==="plan").sort((a,b)=>a.coste-b.coste),mi=S.juego.filter(x=>x.tipo==="ind"&&x.owner===me).sort((a,b)=>a.coste-b.coste),ot=S.juego.filter(x=>x.tipo==="ind"&&x.owner!==me);
+    h+=`<h2 class="sec" style="margin-top:10px">Planes futuros</h2><p class="sub" style="text-align:center;color:var(--mute)">Se canjean con puntos comunes</p>${pl.map(x=>item(x,true,e.comunes||0)).join("")}
+    <h2 class="sec">Tus recompensas</h2><p style="text-align:center;color:var(--mute)">Se canjean con tus puntos individuales</p>${mi.map(x=>item(x,true,mine)).join("")}${ot.length?`<h2 class="sec">Recompensas de tu pareja</h2>${ot.map(x=>item(x,false,0)).join("")}`:""}`}
+  const el=$("#app");el.innerHTML=h;const on=(q,f)=>el.querySelectorAll(q).forEach(n=>n.onclick=()=>f(n));
+  on("#bk",()=>{view.album=null;render()});on("[data-jt]",n=>{view.jt=n.dataset.jt;render()});
+  on("[data-ed]",n=>editItem(n.dataset.ed));on("[data-rn]",n=>editItem(n.dataset.rn,true));
+  on("[data-cj]",n=>{const x=S.juego.find(o=>o.id===n.dataset.cj);if(!confirm("¿Canjear «"+x.titulo+"» por "+x.coste+" puntos?"))return;
+    let st=S.juego.find(o=>o.id==="estado");if(!st){st={id:"estado",comunes:0,ind:{},niveles:{}};S.juego.push(st)}st.ind=st.ind||{};
+    if(x.tipo==="plan"){if((st.comunes||0)<x.coste)return;st.comunes-=x.coste}else{if((st.ind[me]||0)<x.coste)return;st.ind[me]-=x.coste}
+    x.canjeado=true;save()});
 }
 const fmtF=d=>new Date(d+"T00:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
 function renderTL(){
@@ -275,7 +299,7 @@ function renderTL(){
 }
 function editTL(eid){
   const ex=eid?S.entries.find(e=>e.id===eid):{};
-  modal(ex.id?"Editar recuerdo":"Nuevo recuerdo",[["date","Fecha","date"],["tipo","Tipo (cada tipo suma puntos para los juegos)","sel",Object.entries(TIPOS).map(([k,t])=>[k,t.e+" "+t.n])],["emoji","Emoji propio (opcional)"],["title","Título"],["text","Qué hicimos","area"]],{tipo:"recuerdo",date:new Date().toISOString().slice(0,10),...ex},v=>{
+  modal(ex.id?"Editar recuerdo":"Nuevo recuerdo",[["date","Fecha","date"],["tipo","Tipo","sel",Object.entries(TIPOS).map(([k,t])=>[k,t.e+" "+t.n])],["emoji","Emoji propio (opcional)"],["title","Título"],["text","Qué hicimos","area"]],{tipo:"recuerdo",date:new Date().toISOString().slice(0,10),...ex},v=>{
     const id=ex.id||"t"+Date.now(),d={id,album:"timeline",date:v.date||new Date().toISOString().slice(0,10),tipo:v.tipo||"recuerdo",emoji:v.emoji||"",title:v.title||"",text:v.text||"",answer:"",photos:v.photos||[]};
     const i=S.entries.findIndex(e=>e.id===id);i<0?S.entries.push(d):S.entries[i]=d},
     ex.id?()=>{if(confirm("¿Borrar este recuerdo?")){S.entries=S.entries.filter(e=>e.id!==ex.id);closeM();save()}}:null,true);
@@ -300,7 +324,7 @@ function render(){
 }
 function listen(){
   const seen={};
-  for(const n of ["albums","entries","rewards"])unsubs.push(onSnapshot(collection(fdb,n),snap=>{
+  for(const n of ["albums","entries","rewards","juego"])unsubs.push(onSnapshot(collection(fdb,n),snap=>{
     R[n]=snap.docs.map(d=>({id:d.id,...d.data()}));S[n]=JSON.parse(JSON.stringify(R[n]));seen[n]=!snap.metadata.fromCache;
     if(n==="albums"&&seen.albums&&!R.albums.length&&!seen.done){seen.done=true;S=seed();save();return}
     render();
