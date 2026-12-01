@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Diario">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🤍%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -20,7 +20,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;background:radial-gradient(900px 500px at 10% -10%,var(--bg2),transparent),radial-gradient(700px 500px at 100% 0,var(--rose2),transparent 60%),var(--bg);background-attachment:fixed}
-.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .snow i{position:absolute;top:-10px;color:var(--rose2);animation:fall linear infinite;opacity:.8}
 @keyframes fall{to{transform:translateY(105vh) rotate(180deg)}}
 main{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top,0px)) 18px calc(80px + env(safe-area-inset-bottom,0px))}
@@ -96,7 +96,7 @@ let view={album:null,tab:"dias"};
 const earned=()=>S.entries.reduce((n,e)=>n+(+e.points||0),0),spent=()=>S.rewards.filter(r=>r.done).reduce((n,r)=>n+(+r.cost||0),0);
 
 function renderApp(){
-  const a=S.albums.find(x=>x.id===view.album),el=$("#app");let h="";
+  const a=S.albums.find(x=>x.id===view.album),el=$("#app");let h="";$("#snow").style.display=a&&a.type==="advent"?"block":"none";
   if(!a){
     h=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Los días que no queremos olvidar</p><div class="orn">✦ ✦ ✦</div></div><div class="grid">`+
     S.albums.map((x,i)=>`<button class="card alb" data-a="${esc(x.id)}"><div class="cover ${x.type==="advent"?"advc":"c"+i%4}">${esc(x.emoji||"📖")}</div><div class="t"><h3>${esc(x.name)}</h3><small>${S.entries.filter(e=>e.album===x.id).length} recuerdos</small></div></button>`).join("")+
@@ -159,6 +159,7 @@ function modal(title,fields,init,onSave,del,photos){
 for(let i=0;i<22;i++){const s=document.createElement("i");s.textContent="❄";s.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*15}s`;$("#snow").appendChild(s)}
 function render(){
   if(user)return renderApp();
+  $("#snow").style.display="none";
   $("#app").innerHTML=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Entra para ver vuestros recuerdos</p><div class="orn">✦ ✦ ✦</div></div>
   <div class="card entry" style="max-width:380px;margin:0 auto"><label>Correo</label><input id="em" type="email" autocomplete="username"><label>Contraseña</label><input id="pw" type="password" autocomplete="current-password"><p id="err" style="color:var(--rose);min-height:22px;margin:8px 0 0"></p><div class="acts"><button class="btn p" id="go">Entrar</button></div></div>`;
   const go=()=>signInWithEmailAndPassword(auth,$("#em").value.trim(),$("#pw").value).catch(()=>$("#err").textContent="Correo o contraseña incorrectos");
