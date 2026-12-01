@@ -38,6 +38,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .alb .t{padding:14px 16px 16px}.alb h3{font-size:24px}.alb small{color:var(--mute)}
 .c0{background:linear-gradient(135deg,#f6c1cc,#f9e0c9)}.c1{background:linear-gradient(135deg,#c9d9f3,#f1d1ea)}
 .c2{background:linear-gradient(135deg,#d3ecd6,#f6efc6)}.c3{background:linear-gradient(135deg,#e3cdf5,#f7c5d0)}
+.lockc{background:linear-gradient(135deg,#3a2a30,#8a6d3b)}
 .advc{background:linear-gradient(135deg,#a8324f,#e0788d)}
 .back{background:none;border:0;color:var(--rose);cursor:pointer;font:inherit;padding:0 0 10px}
 .head{text-align:center;margin-bottom:18px}.head h2{font-size:clamp(34px,7vw,52px)}
@@ -76,6 +77,10 @@ import {cfg} from "./firebase-config.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// ===== ÁLBUM BLOQUEADO (solo se edita desde aquí) =====
+// Hasta la fecha no se puede abrir. Cuando lo tengamos, se rellena aquí.
+const LOCK={nombre:"Una sorpresa muy especial",fecha:"2027-01-07",titulo:"🎂",texto:""};
+const diasLock=()=>{const t=new Date(LOCK.fecha+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
 const KEY="nuestro-diario-v1",$=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const seed=()=>({albums:[{id:"advent",name:"Calendario de adviento",emoji:"🎄",desc:"24 sorpresas para descubrir en nuestro diciembre. Cada día, un detalle, reto o juego.",type:"advent"}],
@@ -100,7 +105,7 @@ function renderApp(){
   if(!a){
     h=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Los días que no queremos olvidar</p><div class="orn">✦ ✦ ✦</div></div><div class="grid">`+
     S.albums.map((x,i)=>`<button class="card alb" data-a="${esc(x.id)}"><div class="cover ${x.type==="advent"?"advc":"c"+i%4}">${esc(x.emoji||"📖")}</div><div class="t"><h3>${esc(x.name)}</h3><small>${S.entries.filter(e=>e.album===x.id).length} recuerdos</small></div></button>`).join("")+
-    `<button class="card alb" id="newA"><div class="cover" style="background:var(--rose2);color:var(--rose)">＋</div><div class="t"><h3>Nuevo álbum</h3><small>Un viaje, una cita…</small></div></button></div>
+    `<button class="card alb" id="lockA"><div class="cover lockc">${diasLock()>0?"🔒":"🎂"}</div><div class="t"><h3>${esc(LOCK.nombre)}</h3><small>${diasLock()>0?"Se abre en "+diasLock()+(diasLock()===1?" día":" días"):"¡Ya se puede abrir!"}</small></div></button><button class="card alb" id="newA"><div class="cover" style="background:var(--rose2);color:var(--rose)">＋</div><div class="t"><h3>Nuevo álbum</h3><small>Un viaje, una cita…</small></div></button></div>
     <footer><button class="btn" id="out">Salir</button><button class="btn" id="exp">Exportar copia</button><button class="btn" id="imp">Importar copia</button><input type="file" id="impf" accept=".json" hidden><p>Todo se sincroniza entre vosotras. Exporta una copia de vez en cuando por si acaso.</p></footer>`;
   }else{
     const adv=a.type==="advent",list=S.entries.filter(e=>e.album===a.id);
@@ -125,7 +130,7 @@ function bind(a){
   on("[data-a]",n=>{view={album:n.dataset.a,tab:"dias"};render();scrollTo(0,0)});
   on("#out",()=>signOut(auth));on("#bk",()=>{view.album=null;render()});on("[data-t]",n=>{view.tab=n.dataset.t;render()});
   on("[data-d]",n=>edit(a,+n.dataset.d));on("[data-e]",n=>edit(a,null,n.dataset.e));on("#addE",()=>edit(a));
-  on("#newA",()=>modal("Nuevo álbum",[["name","Nombre"],["emoji","Emoji"],["desc","Descripción","area"]],{emoji:"📸"},v=>{if(v.name)S.albums.push({id:"a"+Date.now(),name:v.name,emoji:v.emoji||"📖",desc:v.desc||"",type:"normal"})}));
+  on("#lockA",()=>openLock());on("#newA",()=>modal("Nuevo álbum",[["name","Nombre"],["emoji","Emoji"],["desc","Descripción","area"]],{emoji:"📸"},v=>{if(v.name)S.albums.push({id:"a"+Date.now(),name:v.name,emoji:v.emoji||"📖",desc:v.desc||"",type:"normal"})}));
   on("[data-rw]",n=>{S.rewards[n.dataset.rw].done=!S.rewards[n.dataset.rw].done;save()});
   on("[data-rd]",n=>{if(confirm("¿Borrar premio?")){S.rewards.splice(n.dataset.rd,1);save()}});
   on("#addR",()=>modal("Nuevo premio",[["title","Premio"],["cost","Coste en besitos","number"]],{},v=>{if(v.title)S.rewards.push({id:"r"+Date.now(),title:v.title,cost:+v.cost||0,done:false})}));
@@ -133,6 +138,9 @@ function bind(a){
   on("#imp",()=>$("#impf").click());const f=$("#impf");
   if(f)f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(d.albums&&d.entries){S=d;save()}}catch(e){alert("Archivo no válido")}};
 }
+function openLock(){const d=diasLock(),b=$("#mbox");
+  b.innerHTML=d>0?`<div style="text-align:center"><div style="font-size:46px">🔒</div><h2 style="font-size:32px">Todavía no</h2><p style="color:var(--mute)">Este regalo se abre el 7 de enero</p><div class="n" style="font-family:'Cormorant Garamond',serif;font-size:84px;color:var(--rose);line-height:1">${d}</div><div>${d===1?"día":"días"} para el gran día</div></div><div class="acts" style="justify-content:center"><button class="btn p" id="cn">Vale</button></div>`:`<h2 style="font-size:32px">${esc(LOCK.titulo)}</h2><div class="txt">${esc(LOCK.texto||"Pronto…")}</div><div class="acts"><button class="btn p" id="cn">Cerrar</button></div>`;
+  $("#cn").onclick=closeM;$("#modal").style.display="flex"}
 function edit(a,day,eid){
   const adv=a.type==="advent",ex=eid?S.entries.find(e=>e.id===eid):S.entries.find(e=>e.album===a.id&&day&&e.day===day)||{};day=ex.day||day;
   const fl=[["title","Título"]];if(!adv)fl.push(["date","Fecha","date"]);
