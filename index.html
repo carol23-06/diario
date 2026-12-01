@@ -39,6 +39,19 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .c0{background:linear-gradient(135deg,#f6c1cc,#f9e0c9)}.c1{background:linear-gradient(135deg,#c9d9f3,#f1d1ea)}
 .c2{background:linear-gradient(135deg,#d3ecd6,#f6efc6)}.c3{background:linear-gradient(135deg,#e3cdf5,#f7c5d0)}
 .lockc{background:linear-gradient(135deg,#3a2a30,#8a6d3b)}
+.hearts{display:none;position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.hearts i{position:absolute;bottom:-40px;font-style:normal;opacity:0;color:var(--rose);animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.6}90%{opacity:.4}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.heartc{background:linear-gradient(135deg,#e0788d,#f9d3dc)}
+.tl{position:relative;max-width:580px;margin:10px auto}
+.tl::before{content:"";position:absolute;left:50%;top:20px;bottom:20px;border-left:3px dotted var(--rose2);z-index:0}
+.stop{position:relative;padding-top:30px;margin-bottom:12px;z-index:1}
+.dot{position:absolute;top:0;left:50%;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:var(--rose);display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:var(--sh);border:4px solid var(--bg);z-index:2}
+.pol{padding:38px 16px 18px;text-align:center;transform:rotate(-1.2deg);margin-bottom:24px}
+.stop.r .pol{transform:rotate(1.2deg)}
+.pol img{width:100%;max-height:540px;object-fit:cover;border-radius:14px;border:6px solid #fff;box-shadow:var(--sh)}
+.pol h3{font-size:32px;margin:6px 0 2px}.pol p{margin:0;color:var(--mute)}
+.fin{padding:20px 0 10px}.fin h2{font-size:42px;color:var(--rose)}
 .advc{background:linear-gradient(135deg,#a8324f,#e0788d)}
 .back{background:none;border:0;color:var(--rose);cursor:pointer;font:inherit;padding:0 0 10px}
 .head{text-align:center;margin-bottom:18px}.head h2{font-size:clamp(34px,7vw,52px)}
@@ -70,6 +83,7 @@ footer{text-align:center;margin-top:40px;color:var(--mute);font-size:13px}footer
 </head>
 <body>
 <div class="snow" id="snow"></div>
+<div class="hearts" id="hearts"></div>
 <main id="app"></main>
 <div id="modal"><div class="card" id="mbox"></div></div>
 <script type="module">
@@ -81,6 +95,12 @@ import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc
 // Hasta la fecha no se puede abrir. Cuando lo tengamos, se rellena aquí.
 const LOCK={nombre:"Una sorpresa muy especial",fecha:"2027-01-07",titulo:"🎂",texto:""};
 const diasLock=()=>{const t=new Date(LOCK.fecha+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
+// ===== ÁLBUM ESPECIAL: ANIVERSARIO (se edita aquí) =====
+const ANIV={fecha:"31 de octubre de 2026",titulo:"Nuestro aniversario",momentos:[
+ {ico:"🚗",t:"Rumbo a Cuenca",txt:"Empezamos el día en coche, del pueblo a Cuenca.",img:"aniv-1-coche.jpg"},
+ {ico:"🎬",t:"La bola negra",txt:"Vimos la película que tenía tantas ganas de ver.",img:"aniv-2-cine.jpg"},
+ {ico:"🍣",t:"Cena de sushi",txt:"Cenamos en el buffet de sushi de Cuenca.",img:"aniv-3-sushi.jpg"},
+ {ico:"🌙",t:"A dormir juntos",txt:"Y para terminar el día, nos quedamos a dormir en su casa.",img:"aniv-4-dormir.jpg"}]};
 const KEY="nuestro-diario-v1",$=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const seed=()=>({albums:[{id:"advent",name:"Calendario de adviento",emoji:"🎄",desc:"24 sorpresas para descubrir en nuestro diciembre. Cada día, un detalle, reto o juego.",type:"advent"}],
@@ -101,11 +121,13 @@ let view={album:null,tab:"dias"};
 const earned=()=>S.entries.reduce((n,e)=>n+(+e.points||0),0),spent=()=>S.rewards.filter(r=>r.done).reduce((n,r)=>n+(+r.cost||0),0);
 
 function renderApp(){
+  $("#hearts").style.display=view.album==="__aniv"?"block":"none";
+  if(view.album==="__aniv")return renderAniv();
   const a=S.albums.find(x=>x.id===view.album),el=$("#app");let h="";$("#snow").style.display=a&&a.type==="advent"?"block":"none";
   if(!a){
     h=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Los días que no queremos olvidar</p><div class="orn">✦ ✦ ✦</div></div><div class="grid">`+
     S.albums.map((x,i)=>`<button class="card alb" data-a="${esc(x.id)}"><div class="cover ${x.type==="advent"?"advc":"c"+i%4}">${esc(x.emoji||"📖")}</div><div class="t"><h3>${esc(x.name)}</h3><small>${S.entries.filter(e=>e.album===x.id).length} recuerdos</small></div></button>`).join("")+
-    `<button class="card alb" id="lockA"><div class="cover lockc">${diasLock()>0?"🔒":"🎂"}</div><div class="t"><h3>${esc(LOCK.nombre)}</h3><small>${diasLock()>0?"Se abre en "+diasLock()+(diasLock()===1?" día":" días"):"¡Ya se puede abrir!"}</small></div></button><button class="card alb" id="newA"><div class="cover" style="background:var(--rose2);color:var(--rose)">＋</div><div class="t"><h3>Nuevo álbum</h3><small>Un viaje, una cita…</small></div></button></div>
+    `<button class="card alb" id="anivA"><div class="cover heartc">💞</div><div class="t"><h3>${esc(ANIV.titulo)}</h3><small>${esc(ANIV.fecha)}</small></div></button><button class="card alb" id="lockA"><div class="cover lockc">${diasLock()>0?"🔒":"🎂"}</div><div class="t"><h3>${esc(LOCK.nombre)}</h3><small>${diasLock()>0?"Se abre en "+diasLock()+(diasLock()===1?" día":" días"):"¡Ya se puede abrir!"}</small></div></button><button class="card alb" id="newA"><div class="cover" style="background:var(--rose2);color:var(--rose)">＋</div><div class="t"><h3>Nuevo álbum</h3><small>Un viaje, una cita…</small></div></button></div>
     <footer><button class="btn" id="out">Salir</button><button class="btn" id="exp">Exportar copia</button><button class="btn" id="imp">Importar copia</button><input type="file" id="impf" accept=".json" hidden><p>Todo se sincroniza entre vosotras. Exporta una copia de vez en cuando por si acaso.</p></footer>`;
   }else{
     const adv=a.type==="advent",list=S.entries.filter(e=>e.album===a.id);
@@ -133,7 +155,7 @@ function bind(a){
   on("#delA",()=>{const n=S.entries.filter(e=>e.album===a.id).length;
     if(!confirm("¿Eliminar el álbum «"+a.name+"» y sus "+n+(n===1?" recuerdo":" recuerdos")+"? No se puede deshacer."))return;
     S.albums=S.albums.filter(x=>x.id!==a.id);S.entries=S.entries.filter(e=>e.album!==a.id);view.album=null;save();scrollTo(0,0)});
-  on("#lockA",()=>openLock());on("#newA",()=>modal("Nuevo álbum",[["name","Nombre"],["emoji","Emoji"],["desc","Descripción","area"]],{emoji:"📸"},v=>{if(v.name)S.albums.push({id:"a"+Date.now(),name:v.name,emoji:v.emoji||"📖",desc:v.desc||"",type:"normal"})}));
+  on("#anivA",()=>{view={album:"__aniv",tab:"dias"};render();scrollTo(0,0)});on("#lockA",()=>openLock());on("#newA",()=>modal("Nuevo álbum",[["name","Nombre"],["emoji","Emoji"],["desc","Descripción","area"]],{emoji:"📸"},v=>{if(v.name)S.albums.push({id:"a"+Date.now(),name:v.name,emoji:v.emoji||"📖",desc:v.desc||"",type:"normal"})}));
   on("[data-rw]",n=>{S.rewards[n.dataset.rw].done=!S.rewards[n.dataset.rw].done;save()});
   on("[data-rd]",n=>{if(confirm("¿Borrar premio?")){S.rewards.splice(n.dataset.rd,1);save()}});
   on("#addR",()=>modal("Nuevo premio",[["title","Premio"],["cost","Coste en besitos","number"]],{},v=>{if(v.title)S.rewards.push({id:"r"+Date.now(),title:v.title,cost:+v.cost||0,done:false})}));
@@ -200,8 +222,18 @@ function modal(title,fields,init,onSave,del,photos){
   $("#sv").onclick=()=>{onSave(v);closeM();save()};$("#modal").style.display="flex";
 }
 for(let i=0;i<22;i++){const s=document.createElement("i");s.textContent="❄";s.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*15}s`;$("#snow").appendChild(s)}
+function renderAniv(){
+  $("#snow").style.display="none";
+  $("#app").innerHTML=`<button class="back" id="bk">← Volver</button>
+  <div class="hero" style="padding-top:6px"><div class="orn">❤ ❤ ❤</div><h1>Nuestro <em>aniversario</em></h1><p>${esc(ANIV.fecha)}</p></div>
+  <div class="tl">${ANIV.momentos.map((m,i)=>`<section class="stop ${i%2?"r":""}"><div class="dot">${m.ico}</div><div class="card pol"><img src="${esc(m.img)}" alt="${esc(m.t)}"><div class="meta" style="margin-top:12px">Momento ${i+1}</div><h3>${esc(m.t)}</h3><p>${esc(m.txt)}</p></div></section>`).join("")}</div>
+  <div class="hero fin"><div style="font-size:50px">💞</div><h2>Feliz aniversario</h2><p>Por muchos días más como este</p></div>`;
+  $("#bk").onclick=()=>{view.album=null;render()};
+}
+for(let i=0;i<20;i++){const h=document.createElement("i");h.textContent=["❤","💗","🤍","💕"][i%4];h.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*20}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;$("#hearts").appendChild(h)}
 function render(){
   if(user)return renderApp();
+  $("#hearts").style.display="none";
   $("#snow").style.display="none";
   $("#app").innerHTML=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Entra para ver vuestros recuerdos</p><div class="orn">✦ ✦ ✦</div></div>
   <div class="card entry" style="max-width:380px;margin:0 auto"><label>Correo</label><input id="em" type="email" autocomplete="username"><label>Contraseña</label><input id="pw" type="password" autocomplete="current-password"><p id="err" style="color:var(--rose);min-height:22px;margin:8px 0 0"></p><div class="acts"><button class="btn p" id="go">Entrar</button></div></div>`;
