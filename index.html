@@ -52,6 +52,14 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .pol img{width:100%;max-height:540px;object-fit:cover;border-radius:14px;border:6px solid #fff;box-shadow:var(--sh)}
 .pol h3{font-size:32px;margin:6px 0 2px}.pol p{margin:0;color:var(--mute)}
 .fin{padding:20px 0 10px}.fin h2{font-size:42px;color:var(--rose)}
+.sec{font-family:"Cormorant Garamond",Georgia,serif;font-size:32px;text-align:center;margin:44px 0 16px;font-weight:600}
+.tlc{background:linear-gradient(135deg,#7f93d9,#d3bff2)}.gamec{background:linear-gradient(135deg,#3f9d8f,#b4e6cf)}
+.tline{position:relative;padding-left:44px;margin-top:10px}
+.tline::before{content:"";position:absolute;left:17px;top:0;bottom:0;border-left:3px solid var(--rose2)}
+.yr{font-family:"Cormorant Garamond",Georgia,serif;font-size:42px;color:var(--rose);margin:16px 0 8px;line-height:1;font-weight:600}
+.ti{position:relative;margin-bottom:16px}
+.tdot{position:absolute;left:-44px;top:18px;width:36px;height:36px;border-radius:50%;background:var(--rose);display:flex;align-items:center;justify-content:center;font-size:18px;border:3px solid var(--bg);box-shadow:var(--sh)}
+.bar{height:8px;border-radius:6px;background:var(--rose2);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--rose)}
 .advc{background:linear-gradient(135deg,#a8324f,#e0788d)}
 .back{background:none;border:0;color:var(--rose);cursor:pointer;font:inherit;padding:0 0 10px}
 .head{text-align:center;margin-bottom:18px}.head h2{font-size:clamp(34px,7vw,52px)}
@@ -76,7 +84,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 #modal{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #mbox{width:100%;max-width:500px;max-height:92vh;overflow:auto;padding:24px;background:var(--bg)}
 label{display:block;color:var(--mute);font-size:13px;margin:12px 0 4px}
-input,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
 textarea{min-height:100px}.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
 footer{text-align:center;margin-top:40px;color:var(--mute);font-size:13px}footer .btn{padding:6px 14px;font-size:13px;margin:4px}
 </style>
@@ -93,7 +101,7 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "htt
 import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // ===== ÁLBUM BLOQUEADO (solo se edita desde aquí) =====
 // Hasta la fecha no se puede abrir. Cuando lo tengamos, se rellena aquí.
-const LOCK={nombre:"Una sorpresa muy especial",fecha:"2027-01-07",titulo:"🎂",texto:""};
+const LOCK={nombre:"Tu cumpleaños",fecha:"2027-01-07",titulo:"🎂",texto:""};
 const diasLock=()=>{const t=new Date(LOCK.fecha+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
 // ===== ÁLBUM ESPECIAL: ANIVERSARIO (se edita aquí) =====
 const ANIV={fecha:"31 de octubre de 2026",titulo:"Nuestro aniversario",momentos:[
@@ -123,11 +131,18 @@ const earned=()=>S.entries.reduce((n,e)=>n+(+e.points||0),0),spent=()=>S.rewards
 function renderApp(){
   $("#hearts").style.display=view.album==="__aniv"?"block":"none";
   if(view.album==="__aniv")return renderAniv();
+  if(view.album==="__tl")return renderTL();
+  if(view.album==="__juegos")return renderJuegos();
   const a=S.albums.find(x=>x.id===view.album),el=$("#app");let h="";$("#snow").style.display=a&&a.type==="advent"?"block":"none";
   if(!a){
+    const big=(attr,cls,em,name,sub)=>`<button class="card alb" ${attr}><div class="cover ${cls}">${em}</div><div class="t"><h3>${name}</h3><small>${sub}</small></div></button>`;
+    const adv0=S.albums.find(x=>x.type==="advent"),d0=diasLock(),nTL=S.entries.filter(e=>e.album==="timeline").length,cg=cuenta(),ug=JUEGOS.filter(g=>g.req<=cg.total).length;
     h=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Los días que no queremos olvidar</p><div class="orn">✦ ✦ ✦</div></div><div class="grid">`+
-    S.albums.map((x,i)=>`<button class="card alb" data-a="${esc(x.id)}"><div class="cover ${x.type==="advent"?"advc":"c"+i%4}">${esc(x.emoji||"📖")}</div><div class="t"><h3>${esc(x.name)}</h3><small>${S.entries.filter(e=>e.album===x.id).length} recuerdos</small></div></button>`).join("")+
-    `<button class="card alb" id="anivA"><div class="cover heartc">💞</div><div class="t"><h3>${esc(ANIV.titulo)}</h3><small>${esc(ANIV.fecha)}</small></div></button><button class="card alb" id="lockA"><div class="cover lockc">${diasLock()>0?"🔒":"🎂"}</div><div class="t"><h3>${esc(LOCK.nombre)}</h3><small>${diasLock()>0?"Se abre en "+diasLock()+(diasLock()===1?" día":" días"):"¡Ya se puede abrir!"}</small></div></button><button class="card alb" id="newA"><div class="cover" style="background:var(--rose2);color:var(--rose)">＋</div><div class="t"><h3>Nuevo álbum</h3><small>Un viaje, una cita…</small></div></button></div>
+    big('id="lockA"',"lockc",d0>0?"🔒":"🎂",esc(LOCK.nombre),d0>0?"Se abre en "+d0+(d0===1?" día":" días"):"¡Ya se puede abrir!")+
+    (adv0?big(`data-a="${esc(adv0.id)}"`,"advc",esc(adv0.emoji||"🎄"),esc(adv0.name),S.entries.filter(e=>e.album===adv0.id).length+" de 24 días"):"")+
+    big('data-a="__tl"',"tlc","🕰️","Nuestra línea del tiempo",nTL+(nTL===1?" recuerdo":" recuerdos"))+
+    big('data-a="__juegos"',"gamec","🎮","Juegos",ug+" de "+JUEGOS.length+" desbloqueados")+
+    `</div>
     <footer><button class="btn" id="out">Salir</button><button class="btn" id="exp">Exportar copia</button><button class="btn" id="imp">Importar copia</button><input type="file" id="impf" accept=".json" hidden><p>Todo se sincroniza entre vosotras. Exporta una copia de vez en cuando por si acaso.</p></footer>`;
   }else{
     const adv=a.type==="advent",list=S.entries.filter(e=>e.album===a.id);
@@ -212,7 +227,7 @@ const closeM=()=>{$("#modal").style.display="none";$("#mbox").style.maxWidth=""}
 function shrink(file){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.6))};i.src=URL.createObjectURL(file)})}
 function modal(title,fields,init,onSave,del,photos){
   const v={...init,photos:[...(init.photos||[])]},b=$("#mbox");
-  b.innerHTML=`<h2 style="font-size:32px">${esc(title)}</h2>`+fields.map(([k,l,t])=>`<label>${esc(l)}</label>${t==="area"?`<textarea data-k="${k}"></textarea>`:`<input data-k="${k}" type="${t||"text"}">`}`).join("")+
+  b.innerHTML=`<h2 style="font-size:32px">${esc(title)}</h2>`+fields.map(([k,l,t,o])=>`<label>${esc(l)}</label>${t==="area"?`<textarea data-k="${k}"></textarea>`:t==="sel"?`<select data-k="${k}">${o.map(([a,b])=>`<option value="${a}">${esc(b)}</option>`).join("")}</select>`:`<input data-k="${k}" type="${t||"text"}">`}`).join("")+
   (photos?`<label>Fotos</label><input type="file" id="fl" accept="image/*" multiple><div class="ph" id="pv"></div>`:"")+
   `<div class="acts">${del?'<button class="btn" id="dl">Borrar</button>':""}<button class="btn" id="cn">Cancelar</button><button class="btn p" id="sv">Guardar</button></div>`;
   b.querySelectorAll("[data-k]").forEach(n=>{n.value=v[n.dataset.k]??"";n.oninput=()=>v[n.dataset.k]=n.value});
@@ -222,13 +237,56 @@ function modal(title,fields,init,onSave,del,photos){
   $("#sv").onclick=()=>{onSave(v);closeM();save()};$("#modal").style.display="flex";
 }
 for(let i=0;i<22;i++){const s=document.createElement("i");s.textContent="❄";s.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*15}s`;$("#snow").appendChild(s)}
+const TIPOS={recuerdo:{e:"💗",n:"Recuerdo o quedada"},especial:{e:"⭐",n:"Cita especial",c:1},virtual:{e:"💻",n:"Cita virtual",c:1},regalo:{e:"🎁",n:"Regalo",c:1}};
+// Juegos: req = puntos necesarios. Cuando los tengamos: {req:3,ico:"🎲",nombre:"...",desc:"..."}
+const JUEGOS=[{req:3},{req:6},{req:10},{req:15},{req:20}];
+// ===== PUNTOS PARA DESBLOQUEAR JUEGOS =====
+// Todo suma. Cuánto suma cada tipo se decide aquí (admite decimales, p. ej. 0.5).
+const PESOS={recuerdo:1,especial:1,virtual:1,regalo:1};
+const rd=v=>Math.round(v*100)/100;
+function cuenta(){const l=S.entries.filter(e=>e.album==="timeline");
+  const c={};for(const t in PESOS)c[t]=l.filter(e=>(e.tipo||"recuerdo")===t).length+(t==="especial"?1:0); // +1: el aniversario
+  c.total=rd(Object.keys(PESOS).reduce((a,t)=>a+c[t]*PESOS[t],0));return c}
+function renderJuegos(){
+  $("#snow").style.display="none";const c=cuenta();
+  $("#app").innerHTML=`<button class="back" id="bk">← Volver</button><div class="head"><h2>🎮 Juegos</h2><p>Se van desbloqueando poco a poco con todo lo que guardéis en la línea del tiempo: recuerdos, citas y regalos.</p></div>
+  <div class="card jar"><div class="n">${c.total}</div><div>puntos acumulados</div><small style="color:var(--mute)">${Object.entries(TIPOS).map(([k,t])=>t.e+" "+c[k]).join(" · ")}</small></div>
+  <div class="grid" style="margin-top:22px">${JUEGOS.map((g,i)=>{const ok=g.req<=c.total;
+    return ok?`<div class="card entry" style="text-align:center;margin:0"><div style="font-size:44px">${esc(g.ico||"🎲")}</div><h3>${esc(g.nombre||"Próximamente")}</h3><p style="color:var(--mute);margin:4px 0 0">${esc(g.desc||"¡Desbloqueado! Muy pronto estará listo.")}</p></div>`
+    :`<div class="card entry" style="text-align:center;margin:0;opacity:.8"><div style="font-size:44px">🔒</div><h3>Juego sorpresa ${i+1}</h3><p style="color:var(--mute);margin:4px 0 0">Faltan ${rd(g.req-c.total)} ${rd(g.req-c.total)===1?"punto":"puntos"}</p><div class="bar"><i style="width:${Math.min(100,Math.round(c.total/g.req*100))}%"></i></div></div>`}).join("")}</div>`;
+  $("#bk").onclick=()=>{view.album=null;render()};
+}
+const fmtF=d=>new Date(d+"T00:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
+function renderTL(){
+  $("#snow").style.display="none";
+  const real=S.entries.filter(e=>e.album==="timeline");
+  const all=[...real,{id:"__aniv",virt:1,tipo:"especial",date:"2026-10-31",emoji:"💞",title:ANIV.titulo,text:"Cuenca, cine, sushi y dormir juntos."}].filter(e=>e.date).sort((x,y)=>x.date.localeCompare(y.date)||String(x.id).localeCompare(String(y.id)));
+  const years=[...new Set(all.map(e=>e.date.slice(0,4)))],yr=years.includes(view.yr)?view.yr:"todos",list=yr==="todos"?all:all.filter(e=>e.date.startsWith(yr));
+  let h=`<button class="back" id="bk">← Volver</button><div class="head"><h2>🕰️ Nuestra línea del tiempo</h2><p>Años de citas, quedadas y días que no queremos olvidar.</p></div>
+  <div class="tabs" style="flex-wrap:wrap"><button data-y="todos" class="${yr==="todos"?"on":""}">Todos</button>${years.map(y=>`<button data-y="${y}" class="${yr===y?"on":""}">${y}</button>`).join("")}<button id="addT">＋ Añadir recuerdo</button></div><div class="tline">`;
+  let last="";
+  for(const e of list){const y=e.date.slice(0,4),T=TIPOS[e.tipo]||TIPOS.recuerdo;if(y!==last){h+=`<div class="yr">${y}</div>`;last=y}
+    h+=`<div class="ti"><span class="tdot">${esc(e.emoji||T.e)}</span><div class="card entry"><div class="meta">${esc(fmtF(e.date))}${T.c?" · "+T.e+" "+T.n:""}</div><h3>${esc(e.title||"Sin título")}</h3>${e.text?`<div class="txt">${esc(e.text)}</div>`:""}<div class="ph">${e.virt?ANIV.momentos.map(m=>`<img src="${esc(m.img)}" alt="${esc(m.t)}" style="max-height:110px;border-width:3px">`).join(""):(e.photos||[]).map(p=>`<img src="${esc(p)}" alt="Foto">`).join("")}</div><div class="acts" style="justify-content:flex-start">${e.virt?'<button class="btn p" data-va="1">Ver álbum 💞</button>':`<button class="btn" data-te="${esc(e.id)}">Editar</button>`}</div></div></div>`}
+  h+=`</div>`;
+  const el=$("#app");el.innerHTML=h;
+  const on=(sel,f)=>el.querySelectorAll(sel).forEach(n=>n.onclick=()=>f(n));
+  on("#bk",()=>{view.album=null;render()});on("[data-y]",n=>{view.yr=n.dataset.y;render()});
+  on("#addT",()=>editTL());on("[data-te]",n=>editTL(n.dataset.te));on("[data-va]",()=>{view.album="__aniv";render();scrollTo(0,0)});
+}
+function editTL(eid){
+  const ex=eid?S.entries.find(e=>e.id===eid):{};
+  modal(ex.id?"Editar recuerdo":"Nuevo recuerdo",[["date","Fecha","date"],["tipo","Tipo (cada tipo suma puntos para los juegos)","sel",Object.entries(TIPOS).map(([k,t])=>[k,t.e+" "+t.n])],["emoji","Emoji propio (opcional)"],["title","Título"],["text","Qué hicimos","area"]],{tipo:"recuerdo",date:new Date().toISOString().slice(0,10),...ex},v=>{
+    const id=ex.id||"t"+Date.now(),d={id,album:"timeline",date:v.date||new Date().toISOString().slice(0,10),tipo:v.tipo||"recuerdo",emoji:v.emoji||"",title:v.title||"",text:v.text||"",answer:"",photos:v.photos||[]};
+    const i=S.entries.findIndex(e=>e.id===id);i<0?S.entries.push(d):S.entries[i]=d},
+    ex.id?()=>{if(confirm("¿Borrar este recuerdo?")){S.entries=S.entries.filter(e=>e.id!==ex.id);closeM();save()}}:null,true);
+}
 function renderAniv(){
   $("#snow").style.display="none";
   $("#app").innerHTML=`<button class="back" id="bk">← Volver</button>
   <div class="hero" style="padding-top:6px"><div class="orn">❤ ❤ ❤</div><h1>Nuestro <em>aniversario</em></h1><p>${esc(ANIV.fecha)}</p></div>
   <div class="tl">${ANIV.momentos.map((m,i)=>`<section class="stop ${i%2?"r":""}"><div class="dot">${m.ico}</div><div class="card pol"><img src="${esc(m.img)}" alt="${esc(m.t)}"><div class="meta" style="margin-top:12px">Momento ${i+1}</div><h3>${esc(m.t)}</h3><p>${esc(m.txt)}</p></div></section>`).join("")}</div>
   <div class="hero fin"><div style="font-size:50px">💞</div><h2>Feliz aniversario</h2><p>Por muchos días más como este</p></div>`;
-  $("#bk").onclick=()=>{view.album=null;render()};
+  $("#bk").onclick=()=>{view.album="__tl";render();scrollTo(0,0)};
 }
 for(let i=0;i<20;i++){const h=document.createElement("i");h.textContent=["❤","💗","🤍","💕"][i%4];h.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*20}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;$("#hearts").appendChild(h)}
 function render(){
