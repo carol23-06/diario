@@ -268,24 +268,28 @@ function editItem(id,renew){const x=S.juego.find(o=>o.id===id);
   modal(renew?"Renovar":"Editar",[["titulo","Título"],["desc","Descripción","area"],["coste","Coste en puntos","number"]],x,v=>{x.titulo=v.titulo||x.titulo;x.desc=v.desc||"";x.coste=+v.coste||x.coste;if(renew)x.canjeado=false})}
 function renderJuegos(){
   if(seedC())return;
-  $("#snow").style.display="none";const e=estado(),me=myId(),t=view.jt==="canj"?"canj":"jue";
+  $("#snow").style.display="none";const e=estado(),me=myId(),t=["canj","hist"].includes(view.jt)?view.jt:"jue";
   const par=Object.entries(e.ind||{}).filter(([u])=>u!==me).reduce((a,[,v])=>Math.max(a,v),0),mine=(e.ind||{})[me]||0;
   let h=`<button class="back" id="bk">← Volver</button><div class="head"><h2>🎮 Juegos</h2><p>Superad niveles juntas, ganad puntos y canjeadlos por planes y recompensas.</p></div>
   <div class="card jar"><div class="n">${e.comunes||0}</div><div>puntos comunes</div><small style="color:var(--mute)">Tus puntos individuales: ${mine} · Pareja: ${par}</small></div>
-  <div class="tabs"><button data-jt="jue" class="${t==="jue"?"on":""}">Juegos</button><button data-jt="canj" class="${t==="canj"?"on":""}">Canjeables</button></div>`;
+  <div class="tabs"><button data-jt="jue" class="${t==="jue"?"on":""}">Juegos</button><button data-jt="canj" class="${t==="canj"?"on":""}">Canjeables</button><button data-jt="hist" class="${t==="hist"?"on":""}">Canjeados</button></div>`;
   const item=(x,edit,bal)=>`<div class="card entry" style="margin:0 0 12px;${x.canjeado?"opacity:.7":""}"><h3 style="font-size:26px">${x.canjeado?"✅ ":""}${esc(x.titulo)}</h3>${x.desc?`<div class="txt" style="color:var(--mute)">${esc(x.desc)}</div>`:""}<div class="meta">${x.coste} puntos</div>${edit?`<div class="acts" style="justify-content:flex-start">${x.canjeado?`<button class="btn p" data-rn="${esc(x.id)}">Renovar</button>`:`<button class="btn p" data-cj="${esc(x.id)}" ${bal<x.coste?'disabled style="opacity:.5"':""}>Canjear</button><button class="btn" data-ed="${esc(x.id)}">Editar</button>`}</div>`:""}</div>`;
   if(t==="jue")h+=`<div class="grid">${GAMES.map((g,i)=>abierto(i)?`<div class="card entry" style="text-align:center;margin:0"><div style="font-size:44px">${g.ico}</div><h3>${g.n}</h3><div class="meta">Recompensas ×${g.mult}</div><p style="color:var(--mute);margin:6px 0 0">Tú: nivel ${lv(g.id,me)} · Pareja: nivel ${lvP(g.id)}</p><small style="color:var(--mute)">Muy pronto podréis jugar</small></div>`
     :`<div class="card entry" style="text-align:center;margin:0;opacity:.8"><div style="font-size:44px">🔒</div><h3>${g.n}</h3><div class="meta">Recompensas ×${g.mult}</div><p style="color:var(--mute);margin:6px 0 0">Las dos tenéis que superar el nivel ${NIVEL_REQ} del ${GAMES[i-1].n}</p><small style="color:var(--mute)">Tú: ${lv(GAMES[i-1].id,me)} · Pareja: ${lvP(GAMES[i-1].id)}</small></div>`).join("")}</div>`;
   else{const pl=S.juego.filter(x=>x.tipo==="plan").sort((a,b)=>a.coste-b.coste),mi=S.juego.filter(x=>x.tipo==="ind"&&x.owner===me).sort((a,b)=>a.coste-b.coste),ot=S.juego.filter(x=>x.tipo==="ind"&&x.owner!==me);
     h+=`<h2 class="sec" style="margin-top:10px">Planes futuros</h2><p class="sub" style="text-align:center;color:var(--mute)">Se canjean con puntos comunes</p>${pl.map(x=>item(x,true,e.comunes||0)).join("")}
     <h2 class="sec">Tus recompensas</h2><p style="text-align:center;color:var(--mute)">Se canjean con tus puntos individuales</p>${mi.map(x=>item(x,true,mine)).join("")}${ot.length?`<h2 class="sec">Recompensas de tu pareja</h2>${ot.map(x=>item(x,false,0)).join("")}`:""}`}
+  if(t==="hist"){const hs=S.juego.filter(x=>x.tipo==="hist").sort((a,b)=>String(b.id).localeCompare(String(a.id))),
+    lst=k=>{const l=hs.filter(x=>x.kind===k);return l.length?l.map(x=>`<div class="card entry" style="margin:0 0 10px"><h3 style="font-size:24px">${k==="plan"?"✈️":"🎁"} ${esc(x.titulo)}</h3><div class="meta">${x.por===me?"Tú":"Pareja"} · ${esc(fmtF(x.el))} · ${x.coste} puntos</div></div>`).join(""):'<p style="color:var(--mute);text-align:center">Todavía no se ha canjeado nada.</p>'};
+    h+=`<div class="grid" style="margin-bottom:6px"><div class="card jar" style="padding:20px"><div class="n" style="font-size:56px">${mine}</div><div>Tus puntos individuales</div></div><div class="card jar" style="padding:20px"><div class="n" style="font-size:56px">${par}</div><div>Puntos individuales de tu pareja</div></div></div>
+    <h2 class="sec">Planes futuros canjeados</h2>${lst("plan")}<h2 class="sec">Recompensas individuales canjeadas</h2>${lst("ind")}`}
   const el=$("#app");el.innerHTML=h;const on=(q,f)=>el.querySelectorAll(q).forEach(n=>n.onclick=()=>f(n));
   on("#bk",()=>{view.album=null;render()});on("[data-jt]",n=>{view.jt=n.dataset.jt;render()});
   on("[data-ed]",n=>editItem(n.dataset.ed));on("[data-rn]",n=>editItem(n.dataset.rn,true));
   on("[data-cj]",n=>{const x=S.juego.find(o=>o.id===n.dataset.cj);if(!confirm("¿Canjear «"+x.titulo+"» por "+x.coste+" puntos?"))return;
     let st=S.juego.find(o=>o.id==="estado");if(!st){st={id:"estado",comunes:0,ind:{},niveles:{}};S.juego.push(st)}st.ind=st.ind||{};
     if(x.tipo==="plan"){if((st.comunes||0)<x.coste)return;st.comunes-=x.coste}else{if((st.ind[me]||0)<x.coste)return;st.ind[me]-=x.coste}
-    x.canjeado=true;save()});
+    x.canjeado=true;S.juego.push({id:"hist-"+Date.now(),tipo:"hist",kind:x.tipo,titulo:x.titulo,coste:x.coste,por:me,el:ymd(new Date())});save()});
 }
 const fmtF=d=>new Date(d+"T00:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"});
 function renderTL(){
