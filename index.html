@@ -480,7 +480,7 @@ function openCom(t,title,back){const b=$("#mbox"),me=myId();b.style.maxWidth="";
 // ===== PORTADA: PRÓXIMAMENTE Y NOVEDADES =====
 const diasHasta=k=>Math.round((new Date(k+"T00:00:00")-new Date(ymd(new Date())+"T00:00:00"))/864e5);
 function proximos(){const hoy=ymd(new Date()),L=S.entries.filter(e=>e.album==="agenda"&&e.date&&e.date>=hoy&&!(e.tipo==="tarea"&&e.done)).sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id))).slice(0,5);
-  if(!L.length)return "";
+  if(!L.length)return `<div class="card entry"><div class="meta">Próximamente</div><p style="color:var(--mute);margin:6px 0 0">No hay nada programado. Añade exámenes, viajes o quedadas en el Calendario.</p></div>`;
   return `<div class="card entry"><div class="meta">Próximamente</div>${L.map(e=>{const T=CTIPOS[e.tipo]||CTIPOS.nota,col=colDe(e),d=diasHasta(e.date);
     return `<div class="row" data-pr="${esc(e.date)}" style="cursor:pointer;border:1px solid ${col};border-left:6px solid ${col};background:${col}33;padding:8px 10px;border-radius:10px;margin-bottom:6px"><span style="flex:1">${T.e?`<strong>${T.e} ${esc(T.n)}</strong> · `:""}${esc(e.text)}</span><small style="color:var(--mute);white-space:nowrap">${d===0?"Hoy":d===1?"Mañana":"En "+d+" días"}</small></div>`}).join("")}</div>`}
 const VK=()=>"diario-visto-"+myId();
@@ -494,7 +494,7 @@ function descCambio(e){const nuevo=e.cr&&e.cr===e.ts;
   if(e.tipo==="momento")return (nuevo?"Añadió":"Editó")+" un momento en «"+corto(tituloDe(e.parent),40)+"»: "+corto(e.title,50);
   return (nuevo?"Añadió":"Editó")+(e.kind==="album"?" un álbum: «":" un recuerdo: «")+corto(e.title||e.text,50)+"»"}
 function novedades(){const me=myId(),seen=getSeen(),L=S.entries.filter(e=>e.by&&e.by!==me&&e.ts>seen).sort((a,b)=>b.ts-a.ts);
-  if(!L.length)return "";
+  if(!L.length)return `<div class="card entry"><div class="meta">Novedades de tu pareja</div><p style="color:var(--mute);margin:6px 0 0">Estás al día: no hay cambios nuevos.</p></div>`;
   return `<div class="card entry"><div class="meta">Novedades de tu pareja</div>${L.slice(0,6).map(e=>`<div class="row"><span>${esc(descCambio(e))}</span></div>`).join("")}${L.length>6?`<p style="color:var(--mute);margin:8px 0 0">y ${L.length-6} más</p>`:""}<div class="acts"><button class="btn p" id="visto">Marcar como visto</button></div></div>`}
 function renderAniv(){
   $("#snow").style.display="none";
