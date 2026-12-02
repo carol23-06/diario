@@ -355,12 +355,14 @@ const myId=()=>user&&user.uid;
 const estado=()=>S.juego.find(x=>x.id==="estado")||{id:"estado",comunes:0,ind:{},niveles:{}};
 const lv=(g,u)=>((estado().niveles||{})[g]||{})[u]||0;
 const lvP=g=>Math.max(0,...Object.entries((estado().niveles||{})[g]||{}).filter(([u])=>u!==myId()).map(([,v])=>v));
-const abierto=i=>i===0||(lv(GAMES[i-1].id,myId())>=NIVEL_REQ&&lvP(GAMES[i-1].id)>=NIVEL_REQ);
+// Tras el Sudoku (g2): cada una 3 difíciles en solitario + 1 difícil en pareja. Contadores en estado: sh (por usuario) y ch (en pareja).
+const sdOk=()=>{const e=estado(),sh=e.sh||{},me=myId(),mine=sh[me]||0,par=Math.max(0,...Object.entries(sh).filter(([u])=>u!==me).map(([,v])=>v)),ch=e.ch||0;return{mine,par,ch,ok:mine>=3&&par>=3&&ch>=1}};
+const abierto=i=>i===0||(GAMES[i-1].id==="g2"?sdOk().ok:(lv(GAMES[i-1].id,myId())>=NIVEL_REQ&&lvP(GAMES[i-1].id)>=NIVEL_REQ));
 const desbloq=()=>GAMES.filter((g,i)=>abierto(i));
 // Para los juegos futuros: registrarPartida("g1",{nivel:2,comunes:30,ind:20})
-window.registrarPartida=(gid,{nivel=0,comunes=0,ind=0})=>{const g=GAMES.find(x=>x.id===gid),e=JSON.parse(JSON.stringify(estado())),me=myId();
+window.registrarPartida=(gid,{nivel=0,comunes=0,ind=0,extra=null})=>{const g=GAMES.find(x=>x.id===gid),e=JSON.parse(JSON.stringify(estado())),me=myId();
   e.ind=e.ind||{};e.niveles=e.niveles||{};e.niveles[gid]=e.niveles[gid]||{};
-  e.comunes=(e.comunes||0)+Math.round(comunes*g.mult);e.ind[me]=(e.ind[me]||0)+Math.round(ind*g.mult);e.niveles[gid][me]=Math.max(e.niveles[gid][me]||0,nivel);
+  e.comunes=(e.comunes||0)+Math.round(comunes*g.mult);e.ind[me]=(e.ind[me]||0)+Math.round(ind*g.mult);e.niveles[gid][me]=Math.max(e.niveles[gid][me]||0,nivel);if(extra)extra(e);
   const i=S.juego.findIndex(x=>x.id==="estado");i<0?S.juego.push(e):S.juego[i]=e;save()};
 // ===== CANJEABLES: SOLO SE EDITAN AQUÍ (sorpresa). Para renovar uno, cambia su id. =====
 const PLANES=[2000,3500,5000,8000,12000].map((c,i)=>({id:"plan"+(i+1),titulo:"Plan sorpresa "+(i+1),desc:"",coste:c}));
@@ -421,14 +423,14 @@ function renderJuegos(){
   <div class="tabs"><button data-jt="jue" class="${t==="jue"?"on":""}">Juegos</button><button data-jt="canj" class="${t==="canj"?"on":""}">Canjeables</button><button data-jt="hist" class="${t==="hist"?"on":""}">Canjeados</button></div>`;
   const item=(x,tipo,bal)=>{const ok=hecho(x.id,tipo);return `<div class="card entry" style="margin:0 0 12px;${ok?"opacity:.7":""}"><h3 style="font-size:26px">${esc(x.titulo)}</h3>${x.desc?`<div class="txt" style="color:var(--mute)">${esc(x.desc)}</div>`:""}<div class="meta">${x.coste} puntos${ok?" · canjeado":""}</div>${ok?"":`<div class="acts" style="justify-content:flex-start"><button class="btn p" data-cj="${esc(x.id)}" data-tp="${tipo}" ${bal<x.coste?'disabled style="opacity:.5"':""}>Canjear</button></div>`}</div>`};
   if(t==="jue")h+=`<div class="grid">${GAMES.map((g,i)=>abierto(i)?`<div class="card entry" style="text-align:center;margin:0"><h3>${g.n}</h3><div class="meta">Recompensas ×${g.mult}</div><p style="color:var(--mute);margin:6px 0 0">Tú: nivel ${lv(g.id,me)} · Pareja: nivel ${lvP(g.id)}</p>${i<2?`<div class="acts" style="justify-content:center"><button class="btn p" data-play="${g.id}">Jugar</button></div>`:`<small style="color:var(--mute)">Muy pronto podréis jugar</small>`}</div>`
-    :`<div class="card entry" style="text-align:center;margin:0;opacity:.8"><h3>${g.n}</h3><div class="meta">Recompensas ×${g.mult}</div><p style="color:var(--mute);margin:6px 0 0">Las dos tenéis que superar el nivel ${NIVEL_REQ} del ${GAMES[i-1].n}${i===1?" (Sudoku difícil)":i===2?" (ficha 512)":""}</p><small style="color:var(--mute)">Tú: ${lv(GAMES[i-1].id,me)} · Pareja: ${lvP(GAMES[i-1].id)}</small></div>`).join("")}</div>`;
+    :`<div class="card entry" style="text-align:center;margin:0;opacity:.8"><h3>🔒 ???</h3><div class="meta">Recompensas ×${g.mult}</div>${i>0&&abierto(i-1)?(GAMES[i-1].id==="g2"?(q=>`<p style="color:var(--mute);margin:6px 0 0">Para desbloquearlo: cada una 3 sudokus difíciles en solitario y 1 difícil en pareja.</p><small style="color:var(--mute)">Tú: ${Math.min(3,q.mine)}/3 · Pareja: ${Math.min(3,q.par)}/3 · En pareja: ${Math.min(1,q.ch)}/1</small>`)(sdOk()):`<p style="color:var(--mute);margin:6px 0 0">Las dos tenéis que superar el nivel ${NIVEL_REQ} del ${GAMES[i-1].n}${GAMES[i-1].id==="g1"?" (ficha 512)":""}</p><small style="color:var(--mute)">Tú: ${lv(GAMES[i-1].id,me)} · Pareja: ${lvP(GAMES[i-1].id)}</small>`):`<p style="color:var(--mute);margin:6px 0 0">Se desbloqueará más adelante</p>`}</div>`).join("")}</div>`;
   else if(t==="canj")h+=`<h2 class="sec" style="margin-top:10px">Planes futuros</h2><p style="text-align:center;color:var(--mute)">Se canjean con puntos comunes</p>${PLANES.map(x=>item(x,"plan",e.comunes||0)).join("")}<h2 class="sec">Recompensas individuales</h2><p style="text-align:center;color:var(--mute)">Se canjean con tus puntos individuales</p>${RECOMP.map(x=>item(x,"ind",mine)).join("")}`;
   else{const hs=S.juego.filter(x=>x.tipo==="hist").sort((a,b)=>String(b.id).localeCompare(String(a.id))),
     lst=k=>{const l=hs.filter(x=>x.kind===k);return l.length?l.map(x=>`<div class="card entry" style="margin:0 0 10px"><h3 style="font-size:24px">${esc(x.titulo)}</h3><div class="meta">${x.por===me?"Tú":"Pareja"} · ${esc(fmtF(x.el))} · ${x.coste} puntos</div></div>`).join(""):'<p style="color:var(--mute);text-align:center">Todavía no se ha canjeado nada.</p>'};
     h+=`<div class="grid" style="margin-bottom:6px"><div class="card jar" style="padding:20px"><div class="n" style="font-size:56px">${mine}</div><div>Tus puntos individuales</div></div><div class="card jar" style="padding:20px"><div class="n" style="font-size:56px">${par}</div><div>Puntos individuales de tu pareja</div></div></div><h2 class="sec">Planes futuros canjeados</h2>${lst("plan")}<h2 class="sec">Recompensas individuales canjeadas</h2>${lst("ind")}`}
   const el=$("#app");el.innerHTML=h;const on=(q,f)=>el.querySelectorAll(q).forEach(n=>n.onclick=()=>f(n));
   on("#bk",()=>{view.album=null;render()});on("[data-play]",n=>{const k=n.dataset.play;if(k==="g1"){g48=g48ld();if(!g48)g48new()}else sud=null;view.jg=k;render();scrollTo(0,0)});on("#rst",()=>{if(!confirm("¿Restaurar los puntos? Los puntos comunes y los individuales (los tuyos y los de tu pareja) volverán a 0, y los niveles de todos los juegos también (se volverán a bloquear los juegos). Lo ya canjeado se conserva."))return;if(!confirm("Seguro, no se puede deshacer."))return;
-    const st=JSON.parse(JSON.stringify(estado()));st.comunes=0;st.ind={};st.niveles={};const k=S.juego.findIndex(o=>o.id==="estado");k<0?S.juego.push(st):S.juego[k]=st;save()});on("[data-jt]",n=>{view.jt=n.dataset.jt;render()});
+    const st=JSON.parse(JSON.stringify(estado()));st.comunes=0;st.ind={};st.niveles={};st.sh={};st.ch=0;const k=S.juego.findIndex(o=>o.id==="estado");k<0?S.juego.push(st):S.juego[k]=st;save()});on("[data-jt]",n=>{view.jt=n.dataset.jt;render()});
   on("[data-cj]",n=>{const tp=n.dataset.tp,x=(tp==="plan"?PLANES:RECOMP).find(o=>o.id===n.dataset.cj);if(!x||hecho(x.id,tp)||!confirm("¿Canjear «"+x.titulo+"» por "+x.coste+" puntos?"))return;
     let st=S.juego.find(o=>o.id==="estado");if(!st){st={id:"estado",comunes:0,ind:{},niveles:{}};S.juego.push(st)}st.ind=st.ind||{};
     if(tp==="plan"){if((st.comunes||0)<x.coste)return;st.comunes-=x.coste}else{if((st.ind[me]||0)<x.coste)return;st.ind[me]-=x.coste}
@@ -469,12 +471,12 @@ function sudLoadSolo(){try{const x=JSON.parse(localStorage.getItem(SOLOK()));if(
 function sudSaveSolo(){try{localStorage.setItem(SOLOK(),JSON.stringify(sud.g))}catch(e){}}
 function sudLoadCn(s){try{const x=JSON.parse(localStorage.getItem(CNK()));if(x&&x.sid===s.sid)return x.n||{}}catch(e){}return{}}
 function sudSaveCn(){try{localStorage.setItem(CNK(),JSON.stringify({sid:sud.cnSid,n:sud.cn}))}catch(e){}}
-function sudCoopView(s){const me=myId(),v=[...s.puz].map(Number),own=v.map(()=>0);let err=0;
-  for(const u of [s.creador,s.pareja]){const p=u&&SP(u,s);if(!p)continue;err+=p.e||0;[...p.m].forEach((c,i)=>{if(c!=="0"&&!v[i]){v[i]=+c;own[i]=u===me?1:2}})}
+function sudCoopView(s){const me=myId(),v=[...s.puz].map(Number),own=v.map(()=>0);let err=0,hu=0;
+  for(const u of [s.creador,s.pareja]){const p=u&&SP(u,s);if(!p)continue;err+=p.e||0;const hs=p.hi||[];hu+=hs.length;[...p.m].forEach((c,i)=>{if(c!=="0"&&!v[i]){v[i]=+c;own[i]=hs.includes(i)?3:u===me?1:2}})}
   const mine=(s.dig||{})[me]||[],otro=s.creador===me?s.pareja:s.creador,theirs=(otro&&(s.dig||{})[otro])||(s.creador===me?(s.resto||[]):[]);
-  return{coop:1,s,puz:s.puz,sol:s.sol,v,own,err,done:!v.includes(0),fin:!!s.fin,mine,theirs,dif:s.dif,pts:s.pts||0}}
+  return{coop:1,hu,s,puz:s.puz,sol:s.sol,v,own,err,done:!v.includes(0),fin:!!s.fin,mine,theirs,dif:s.dif,pts:s.pts||0}}
 function sudView(){
-  if(sud.mode==="solo"){const g=sud.g;return{g,puz:g.puz,sol:g.sol,v:[...g.cur].map(Number),own:[...g.cur].map((c,i)=>g.puz[i]!=="0"?0:1),err:g.err||0,done:g.fin,fin:g.fin,mine:[1,2,3,4,5,6,7,8,9],theirs:[],dif:g.dif,ganado:g.ganado}}
+  if(sud.mode==="solo"){const g=sud.g;return{g,puz:g.puz,sol:g.sol,v:[...g.cur].map(Number),own:[...g.cur].map((c,i)=>g.puz[i]!=="0"?0:(g.hi||[]).includes(i)?3:1),hu:(g.hi||[]).length,err:g.err||0,done:g.fin,fin:g.fin,mine:[1,2,3,4,5,6,7,8,9],theirs:[],dif:g.dif,ganado:g.ganado}}
   const s=SC();return s?sudCoopView(s):null}
 const sudNotes=()=>sud.mode==="solo"?(sud.g.notes||(sud.g.notes={})):sud.cn;
 const sudNsave=()=>sud.mode==="solo"?sudSaveSolo():sudSaveCn();
@@ -486,22 +488,32 @@ function sudDigit(d){
   if(sud.nm){const n=sudNotes();n[i]=(n[i]||0)^(1<<d);if(!n[i])delete n[i];sudNsave();sudDraw();return}
   if(V.coop&&!V.mine.includes(d)){sudMsg("Ese número lo coloca tu pareja 💛");return}
   const ok=+V.sol[i]===d;
-  if(V.coop){const s=V.s,me=myId();let p=SP(me,s);
-    if(!p){p=S.juego.find(x=>x.id==="sp-"+me);if(p){p.sid=s.sid;p.m="0".repeat(81);p.e=0}else{p={id:"sp-"+me,tipo:"sudp",sid:s.sid,m:"0".repeat(81),e:0};S.juego.push(p)}}
+  if(V.coop){const p=sudMyP(V.s);
     if(!ok){p.e=(p.e||0)+1;sudFlash(i);save();return}
     p.m=p.m.slice(0,i)+d+p.m.slice(i+1);sudClearPeers(i,d);sudNsave();save();return}
-  const g=sud.g;
-  if(!ok){g.err=(g.err||0)+1;sudSaveSolo();sudFlash(i);return}
-  g.cur=g.cur.slice(0,i)+d+g.cur.slice(i+1);sudClearPeers(i,d);
+  if(!ok){sud.g.err=(sud.g.err||0)+1;sudSaveSolo();sudFlash(i);return}
+  sudSoloSet(i,d,false)}
+function sudMyP(s){const me=myId();let p=SP(me,s);
+  if(!p){p=S.juego.find(x=>x.id==="sp-"+me);if(p){p.sid=s.sid;p.m="0".repeat(81);p.e=0;p.hi=[]}else{p={id:"sp-"+me,tipo:"sudp",sid:s.sid,m:"0".repeat(81),e:0,hi:[]};S.juego.push(p)}}
+  return p}
+function sudSoloSet(i,d,hint){const g=sud.g;
+  g.cur=g.cur.slice(0,i)+d+g.cur.slice(i+1);if(hint)(g.hi=g.hi||[]).push(i);sudClearPeers(i,d);
   if(g.cur===g.sol){g.fin=true;const D=SDIF[g.dif],f=sudFac(g.err||0),m=GM("g2");
     g.ganado={ind:Math.round(Math.round(D.ind*f)*m),com:Math.round(Math.round(D.com*f)*m)};sudSaveSolo();
-    registrarPartida("g2",{nivel:D.niv,comunes:Math.round(D.com*f),ind:Math.round(D.ind*f)});return}
+    registrarPartida("g2",{nivel:D.niv,comunes:Math.round(D.com*f),ind:Math.round(D.ind*f),extra:e=>{if(g.dif==="d"){e.sh=e.sh||{};e.sh[myId()]=(e.sh[myId()]||0)+1}}});return}
   sudSaveSolo();sudDraw()}
+function sudHint(){const V=sudView();if(!V||V.done)return;
+  if(V.dif==="d"){sudMsg("En difícil no hay pistas");return}
+  if(V.hu>=3){sudMsg("Ya has usado las 3 pistas");return}
+  let i=sud.sel;if(i<0||V.v[i]){const e=[];V.v.forEach((x,k)=>{if(!x)e.push(k)});if(!e.length)return;i=e[Math.floor(Math.random()*e.length)]}
+  sud.sel=i;const d=+V.sol[i];
+  if(V.coop){const p=sudMyP(V.s);p.m=p.m.slice(0,i)+d+p.m.slice(i+1);p.hi=(p.hi||[]).concat(i);sudClearPeers(i,d);sudNsave();save();return}
+  sudSoloSet(i,d,true)}
 function sudClear(){if(sud.sel<0)return;const n=sudNotes();delete n[sud.sel];sudNsave();sudDraw()}
 function sudCoopCheck(){const me=myId(),s=SC();if(!me||!s||s.fin||s.creador!==me||!s.pareja)return;
   const V=sudCoopView(s);if(!V.done)return;
   const D=SDIF[s.dif],pts=Math.round(Math.round(D.par*sudFac(V.err))*GM("g2")),e=JSON.parse(JSON.stringify(estado()));
-  e.ind=e.ind||{};e.niveles=e.niveles||{};e.niveles.g2=e.niveles.g2||{};e.comunes=(e.comunes||0)+pts;
+  e.ind=e.ind||{};e.niveles=e.niveles||{};e.niveles.g2=e.niveles.g2||{};e.comunes=(e.comunes||0)+pts;if(s.dif==="d")e.ch=(e.ch||0)+1;
   for(const u of [s.creador,s.pareja])e.niveles.g2[u]=Math.max(e.niveles.g2[u]||0,D.niv);
   const i=S.juego.findIndex(x=>x.id==="estado");i<0?S.juego.push(e):S.juego[i]=e;
   s.fin=true;s.pts=pts;s.err=V.err;save()}
@@ -527,7 +539,7 @@ function sudDraw(){
   for(let i=0;i<81;i++){const r=(i/9)|0,c=i%9,val=V.v[i];let bg="#ffffff0f";
     if(sel>=0){if(i===sel)bg="#ff8a6577";else if(sv&&val===sv)bg="#ff8a6544";else if(sudPeer(sel,i))bg="#ffffff22"}
     if(sud.flash===i)bg="#e5484dcc";
-    const col=V.own[i]===0?"#fff":V.own[i]===1?BLUE:GREEN,bR=c%3===2&&c<8?"2px solid #ffffff88":"1px solid #ffffff22",bB=r%3===2&&r<8?"2px solid #ffffff88":"1px solid #ffffff22";
+    const col=V.own[i]===0?"#fff":V.own[i]===3?"#ffd479":V.own[i]===1?BLUE:GREEN,bR=c%3===2&&c<8?"2px solid #ffffff88":"1px solid #ffffff22",bB=r%3===2&&r<8?"2px solid #ffffff88":"1px solid #ffffff22";
     h+=`<div data-c="${i}" style="background:${bg};color:${col};font-weight:${V.own[i]===0?700:600};border-right:${c<8?bR:"0"};border-bottom:${r<8?bB:"0"}">${val||(notes[i]?`<div class="sn">${[1,2,3,4,5,6,7,8,9].map(d=>`<span>${notes[i]&(1<<d)?d:""}</span>`).join("")}</div>`:"")}</div>`}
   if(V.done){let t;
     if(V.coop)t=V.fin?`<p style="margin:6px 0 0;color:var(--gold)">+${V.pts} puntos comunes</p>`:`<p style="margin:6px 0 0;color:var(--mute)">${V.s.creador===myId()?"Sumando puntos…":"Los puntos se sumarán cuando tu pareja abra la app."}</p>`;
@@ -537,6 +549,7 @@ function sudDraw(){
   const cnt=Array(10).fill(0);V.v.forEach(x=>{if(x)cnt[x]++});
   $("#sp").innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>{const mio=V.mine.includes(d),lleno=cnt[d]>=9;
     return `<button data-d="${d}" style="${!mio&&V.coop?"opacity:.35;":""}${lleno?"opacity:.25;":""}${V.coop&&mio?"border-color:"+BLUE+";":""}">${d}<small>${lleno?"✓":9-cnt[d]}</small></button>`}).join("");
+  const hb=$("#sht");if(hb){hb.style.display=V.dif==="d"?"none":"";hb.textContent="💡 Pista ("+Math.max(0,3-V.hu)+")"}
   const nb=$("#sno");if(nb){nb.textContent="✎ Notas: "+(sud.nm?"sí":"no");nb.className="btn"+(sud.nm?" p":"")}
   let w=`<b>${SDIF[V.dif].n}</b> · Errores${V.coop?" (compartidos)":""}: ${V.err}`;
   if(V.coop){w+=`<br><span style="color:${BLUE}">Tus números: ${V.mine.join(" ")||"—"}</span> · <span style="color:${GREEN}">Tu pareja: ${V.theirs.join(" ")||"—"}</span>`;
@@ -550,7 +563,7 @@ function renderSudoku(){
   const el=$("#app"),on=(q,f)=>el.querySelectorAll(q).forEach(n=>n.onclick=()=>f(n));
   if(!sud.mode){
     const s=SC(),sg=sudLoadSolo(),D=SDIF[sud.dif],m=GM("g2"),mem=s&&!s.fin&&(s.creador===me||s.pareja===me),uni=s&&!s.fin&&!s.pareja&&s.creador!==me,sgv=sg&&!sg.fin;
-    el.innerHTML=`<button class="back" id="bk">← Volver a los juegos</button><div class="head"><h2>Sudoku</h2><p>Rellena la cuadrícula para que no se repita ningún número en filas, columnas ni cuadros de 3×3. Completa un sudoku <b>difícil</b> las dos para desbloquear el siguiente juego.</p></div>
+    el.innerHTML=`<button class="back" id="bk">← Volver a los juegos</button><div class="head"><h2>Sudoku</h2><p>Rellena la cuadrícula para que no se repita ningún número en filas, columnas ni cuadros de 3×3. Para desbloquear el siguiente juego, cada una tiene que completar 3 sudokus <b>difíciles</b> en solitario y las dos juntas 1 difícil en pareja.</p></div>
     ${sud.aviso?`<p style="text-align:center;color:var(--gold)">${sud.aviso}</p>`:""}
     <div class="tabs">${Object.entries(SDIF).map(([k,x])=>`<button data-df="${k}" class="${k===sud.dif?"on":""}">${x.n}</button>`).join("")}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
@@ -567,13 +580,13 @@ function renderSudoku(){
     on("#cN",()=>{if(!confirm("Se descartará la partida en pareja actual y se creará una nueva. ¿Seguro?"))return;sudCoop(true)});
     return}
   const co=sud.mode==="coop";
-  el.innerHTML=`<button class="back" id="bk">← Volver al menú</button><div class="head"><h2>Sudoku ${co?"en pareja":"solo"}</h2><p>${co?"Cada una coloca solo sus números (en azul los tuyos, en verde los de tu pareja). Los puntos son comunes.":"Toca una casilla y elige un número. Si te equivocas no se coloca y cuenta como error."}</p></div>
+  el.innerHTML=`<button class="back" id="bk">← Volver al menú</button><div class="head"><h2>Sudoku ${co?"en pareja":"solo"}</h2><p>${co?"Cada una coloca solo sus números (en azul los tuyos, en verde los de tu pareja). Las pistas (máx. 3, no en difícil) son compartidas y salen en dorado. Los puntos son comunes.":"Toca una casilla y elige un número. Si te equivocas no se coloca y cuenta como error. Puedes usar hasta 3 pistas por partida (no en difícil)."}</p></div>
   <div id="sw" style="text-align:center;color:var(--mute)"></div><div class="sdk" id="sb"></div><div id="sm" style="text-align:center;min-height:24px;color:var(--gold)"></div><div class="spad" id="sp"></div>
-  <div class="acts" style="justify-content:center"><button class="btn" id="sno"></button><button class="btn" id="scl">Borrar notas</button><button class="btn" id="snw">Nueva partida</button></div>`;
+  <div class="acts" style="justify-content:center"><button class="btn" id="sno"></button><button class="btn" id="sht"></button><button class="btn" id="scl">Borrar notas</button><button class="btn" id="snw">Nueva partida</button></div>`;
   $("#sb").onclick=e=>{const c=e.target.closest("[data-c]");if(!c)return;sud.sel=+c.dataset.c;sudDraw()};
   $("#sp").onclick=e=>{const b=e.target.closest("[data-d]");if(b)sudDigit(+b.dataset.d)};
   on("#bk",()=>{sud.mode=null;sud.sel=-1;renderSudoku();scrollTo(0,0)});
-  on("#sno",()=>{sud.nm=!sud.nm;sudDraw()});on("#scl",sudClear);
+  on("#sno",()=>{sud.nm=!sud.nm;sudDraw()});on("#sht",sudHint);on("#scl",sudClear);
   on("#snw",()=>{const V=sudView();if(!(V&&V.done)&&!confirm(co?"Se descartará la partida en pareja (también para tu pareja). ¿Nueva partida?":"Se perderá esta partida. ¿Empezar una nueva?"))return;co?sudCoop(true):sudSolo(true)});
   sudDraw()}
 document.addEventListener("keydown",e=>{if(view.album!=="__juegos"||view.jg!=="g2"||!sud||!sud.mode||e.ctrlKey||e.metaKey||e.altKey)return;
