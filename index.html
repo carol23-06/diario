@@ -91,6 +91,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 label{display:block;color:var(--mute);font-size:13px;margin:12px 0 4px}
 input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
 textarea{min-height:100px}.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+#sync{position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;font-size:12px;padding:4px 10px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--mute);pointer-events:none;max-width:calc(100% - 24px)}#sync.bad{background:#7a2a2a;border-color:#ff8a65;color:#fff}
 footer{text-align:center;margin-top:40px;color:var(--mute);font-size:13px}footer .btn{padding:6px 14px;font-size:13px;margin:4px}
 </style>
 </head>
@@ -99,6 +100,7 @@ footer{text-align:center;margin-top:40px;color:var(--mute);font-size:13px}footer
 <div class="snow" id="snow"></div>
 <div class="hearts" id="hearts"></div>
 <main id="app"></main>
+<div id="sync"></div>
 <div id="modal"><div class="card" id="mbox"></div></div>
 <script type="module">
 import {cfg} from "./firebase-config.js";
@@ -122,12 +124,16 @@ entries:[{id:"advent-1",album:"advent",day:1,title:"¿Cuánto nos conocemos?",po
 text:"Hoy vamos a descubrir cuánto nos conocemos, pero sobre todo cuánto nos observamos.\n\nLeer las preguntas y escribir a quién crees que le pega más. ¡No vale cambiar ni hablar sobre las preguntas!\n\nPor cada pregunta que coincidamos, un besito 💋. Los besos se acumulan y se canjean después por cosas de más valor.\n\n1. ¿Quién es más probable que se ría en un momento serio?\n2. ¿Quién se enfada antes?\n3. ¿Quién pide perdón primero?\n4. ¿Quién sobreviviría mejor en una isla desierta?\n5. ¿Quién gastaría más dinero si le tocara la lotería?\n6. ¿Quién se quedaría dormida viendo una película?\n7. ¿Quién organizaría un viaje?"}],rewards:[],juego:[]});
 let S={albums:[],entries:[],rewards:[],juego:[]},R={albums:[],entries:[],rewards:[],juego:[]},user=null,auth,fdb,unsubs=[];
 const j=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
+let pend=0,wErr="",rErr="";
+const upd=()=>{const el=$("#sync");if(!el)return;const off=!navigator.onLine,err=rErr||wErr;el.className=err||off?"bad":"";el.textContent=!user?"":err?"Error al sincronizar: "+err:off?"Sin conexión: se enviará al volver":pend>0?"Enviando cambios…":"Sincronizado"};
+const okW=()=>{pend=Math.max(0,pend-1);if(!pend)wErr="";upd()},koW=e=>{pend=Math.max(0,pend-1);wErr=(e&&e.code)||String(e&&e.message||e);upd()};
+addEventListener("online",upd);addEventListener("offline",upd);
 const save=()=>{
   for(const n of ["albums","entries","rewards","juego"]){
     for(const it of S[n]){if(!it.id)it.id="r"+Date.now()+Math.random().toString(36).slice(2,6);
       const r=R[n].find(x=>x.id===it.id);
-      if(!r||j(r)!==j(it)){if(n==="entries"){const t=Date.now();it.ts=t;it.by=myId();if(!r)it.cr=t}const d={...it};delete d.id;setDoc(doc(fdb,n,it.id),d).catch(()=>alert("No se pudo guardar. ¿Foto demasiado pesada o sin permiso?"))}}
-    for(const r of R[n])if(!S[n].find(x=>x.id===r.id))deleteDoc(doc(fdb,n,r.id)).catch(()=>{});
+      if(!r||j(r)!==j(it)){if(n==="entries"){const t=Date.now();it.ts=t;it.by=myId();if(!r)it.cr=t}const d={...it};delete d.id;pend++;upd();setDoc(doc(fdb,n,it.id),d).then(okW,e=>{koW(e);alert("No se pudo guardar ("+((e&&e.code)||"error")+"). ¿Foto demasiado pesada o sin permiso?")})}}
+    for(const r of R[n])if(!S[n].find(x=>x.id===r.id)){pend++;upd();deleteDoc(doc(fdb,n,r.id)).then(okW,koW)}
   }
   render();
 };
@@ -438,7 +444,7 @@ function renderCal(){
     cells+=`<button class="cd ${k===c.sel?"sel":""} ${k===today?"hoy":""}" data-k="${k}">${d}<i>${ic}</i></button>`}
   const day=all.filter(e=>e.date===c.sel).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
   const row=e=>{const T=CTIPOS[e.tipo]||CTIPOS.nota,col=colDe(e);
-    return `<div class="row" style="border:1px solid ${col};border-left:6px solid ${col};background:${col}33;padding:8px 10px;border-radius:10px;margin-bottom:6px"><span style="flex:1;${e.done?"text-decoration:line-through;opacity:.6":""}">${e.tipo==="tarea"?`<button class="btn" data-tg="${esc(e.id)}" style="padding:2px 10px;margin-right:6px">${e.done?"Hecha":"Pendiente"}</button>`:""}${T.e?`<strong>${T.e} ${esc(T.n)}</strong> · `:""}${esc(e.text)} <small style="color:var(--mute)">· ${e.author===me?"Tú":"Pareja"}</small></span><button class="btn" data-dl="${esc(e.id)}" style="padding:2px 10px">✕</button></div>`};
+    return `<div class="row" style="border:1px solid ${col};border-left:6px solid ${col};background:${col}33;padding:8px 10px;border-radius:10px;margin-bottom:6px"><span style="flex:1;${e.done?"text-decoration:line-through;opacity:.6":""}">${e.tipo==="tarea"?`<button class="btn" data-tg="${esc(e.id)}" style="padding:2px 10px;margin-right:6px">${e.done?"Hecha":"Pendiente"}</button>`:""}${T.e?`<strong>${T.e} ${esc(T.n)}</strong> · `:""}${esc(e.text)} <small style="color:var(--mute)">· ${e.author===me?"Tú":"Pareja"}</small></span>${e.author===me?`<button class="btn" data-dl="${esc(e.id)}" style="padding:2px 10px">✕</button>`:""}</div>`};
   const h=`<button class="back" id="bk">← Volver</button><div class="head"><h2>Calendario</h2><p>Mensajes, exámenes, trabajos, citas, viajes y cosas por hacer, día a día.</p></div>
   <div class="calh"><button class="btn" data-nav="-1">‹</button><h2>${MES[c.m]} ${c.y}</h2><button class="btn" data-nav="1">›</button></div>
   <div class="cgrid">${["L","M","X","J","V","S","D"].map(x=>`<div class="cg">${x}</div>`).join("")}${cells}</div>
@@ -449,7 +455,7 @@ function renderCal(){
   on("[data-nav]",n=>{const d=new Date(c.y,c.m+ +n.dataset.nav,1);c.y=d.getFullYear();c.m=d.getMonth();render()});
   on("[data-k]",n=>{c.sel=n.dataset.k;render()});
   on("[data-tg]",n=>{const x=S.entries.find(o=>o.id===n.dataset.tg);x.done=!x.done;save()});
-  on("[data-dl]",n=>{if(confirm("¿Borrar?")){S.entries=S.entries.filter(o=>o.id!==n.dataset.dl);save()}});
+  on("[data-dl]",n=>{const x=S.entries.find(o=>o.id===n.dataset.dl);if(!x||x.author!==me)return;if(confirm("¿Borrar?")){S.entries=S.entries.filter(o=>o.id!==n.dataset.dl);save()}});
   const add=()=>{const t=$("#cx").value.trim();if(!t)return;S.entries.push({id:"a"+Date.now(),album:"agenda",date:c.sel,tipo:$("#ct").value,text:t,done:false,title:"",answer:"",photos:[],author:me,ella:soyElla});save()};
   on("#ca",add);$("#cx").onkeydown=e=>{if(e.key==="Enter")add()};
 }
@@ -506,6 +512,7 @@ function renderAniv(){
 }
 for(let i=0;i<20;i++){const h=document.createElement("i");h.textContent=["❤","💗","🤍","💕"][i%4];h.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*20}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;$("#hearts").appendChild(h)}
 function render(){
+  upd();
   if(user){renderApp();if(refreshM)refreshM();return}
   $("#hearts").style.display="none";$("#bgimg").style.display="none";
   $("#snow").style.display="none";
@@ -517,10 +524,10 @@ function render(){
 function listen(){
   const seen={};
   for(const n of ["albums","entries","rewards","juego"])unsubs.push(onSnapshot(collection(fdb,n),snap=>{
-    R[n]=snap.docs.map(d=>({id:d.id,...d.data()}));S[n]=JSON.parse(JSON.stringify(R[n]));seen[n]=!snap.metadata.fromCache;
+    rErr="";R[n]=snap.docs.map(d=>({id:d.id,...d.data()}));S[n]=JSON.parse(JSON.stringify(R[n]));seen[n]=!snap.metadata.fromCache;
     if(n==="albums"&&seen.albums&&!R.albums.length&&!seen.done){seen.done=true;S=seed();save();return}
     render();
-  },()=>{}));
+  },err=>{rErr="lectura "+((err&&err.code)||"error");upd()}));
 }
 try{
   const app=initializeApp(cfg);auth=getAuth(app);
