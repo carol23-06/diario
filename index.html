@@ -114,9 +114,9 @@ const LOCK={nombre:"Tu cumpleaños",fecha:"2027-01-07",titulo:"Tu cumpleaños",t
 const diasLock=()=>{const t=new Date(LOCK.fecha+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
 // ===== ÁLBUM ESPECIAL: ANIVERSARIO (se edita aquí) =====
 const ANIV={fecha:"31 de octubre de 2026",titulo:"Nuestro aniversario",momentos:[
- {ico:"🚗",t:"De camino a Cuenca",txt:"Empezamos la tarde en coche con nuestra musiquita, del pueblo a Cuenca.",img:"aniv-1-coche.jpg"},
- {ico:"🎬",t:"La bola negra",txt:"Vimos la película que teníamos tantas ganas de ver.",img:"aniv-2-cine.jpg"},
- {ico:"🍣",t:"Cena de sushi",txt:"Para la cena fuimos a nuestro buffet de confianza a inflarnos de sushi.",img:"aniv-3-sushi.jpg"},
+ {ico:"🚗",t:"Rumbo a Cuenca",txt:"Empezamos el día en coche, del pueblo a Cuenca.",img:"aniv-1-coche.jpg"},
+ {ico:"🎬",t:"La bola negra",txt:"Vimos la película que tenía tantas ganas de ver.",img:"aniv-2-cine.jpg"},
+ {ico:"🍣",t:"Cena de sushi",txt:"Cenamos en el buffet de sushi de Cuenca.",img:"aniv-3-sushi.jpg"},
  {ico:"🌙",t:"A dormir juntos",txt:"Y para terminar el día, nos quedamos a dormir en su casa.",img:"aniv-4-dormir.jpg"}]};
 const KEY="nuestro-diario-v1",$=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
