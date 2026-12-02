@@ -126,7 +126,7 @@ const save=()=>{
   for(const n of ["albums","entries","rewards","juego"]){
     for(const it of S[n]){if(!it.id)it.id="r"+Date.now()+Math.random().toString(36).slice(2,6);
       const r=R[n].find(x=>x.id===it.id);
-      if(!r||j(r)!==j(it)){const d={...it};delete d.id;setDoc(doc(fdb,n,it.id),d).catch(()=>alert("No se pudo guardar. ¿Foto demasiado pesada o sin permiso?"))}}
+      if(!r||j(r)!==j(it)){if(n==="entries"){const t=Date.now();it.ts=t;it.by=myId();if(!r)it.cr=t}const d={...it};delete d.id;setDoc(doc(fdb,n,it.id),d).catch(()=>alert("No se pudo guardar. ¿Foto demasiado pesada o sin permiso?"))}}
     for(const r of R[n])if(!S[n].find(x=>x.id===r.id))deleteDoc(doc(fdb,n,r.id)).catch(()=>{});
   }
   render();
@@ -146,7 +146,7 @@ function renderApp(){
   if(!a){
     const big=(attr,cls,em,name,sub)=>`<button class="card alb" ${attr}><div class="cover ${cls}" ${BGC[cls]?`style="background-image:linear-gradient(rgba(10,25,30,.05),rgba(10,25,30,.4)),url(${BGC[cls]});background-size:cover;background-position:center 30%"`:""}>${BGC[cls]?"":em}</div><div class="t"><h3>${name}</h3><small>${sub}</small></div></button>`;
     const adv0=S.albums.find(x=>x.type==="advent"),d0=diasLock(),nTL=S.entries.filter(e=>e.album==="timeline").length,ug=desbloq().length,pendT=S.entries.filter(e=>e.album==="agenda"&&e.tipo==="tarea"&&!e.done).length;
-    h=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Los días que no queremos olvidar</p><div class="orn">✦ ✦ ✦</div></div><div class="grid">`+
+    h=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Los días que no queremos olvidar</p><div class="orn">✦ ✦ ✦</div></div>${novedades()}${proximos()}<div class="grid">`+
     big('id="lockA"',"lockc","",esc(LOCK.nombre),d0>0?"Se abre en "+d0+(d0===1?" día":" días"):"¡Ya se puede abrir!")+
     (adv0?big(`data-a="${esc(adv0.id)}"`,"advc","",esc(adv0.name),Object.keys(DIAS).length+" de 24 días"):"")+
     big('data-a="__tl"',"tlc","","Nuestra línea del tiempo","Nuestros días, año a año")+
@@ -173,7 +173,7 @@ function card(e){return `<div class="card entry"><div class="meta">${e.day?"Día
 function bind(a){
   const on=(s,f)=>document.querySelectorAll(s).forEach(n=>n.onclick=()=>f(n));
   on("[data-a]",n=>{view={album:n.dataset.a,tab:"dias"};render();scrollTo(0,0)});
-  on("#out",()=>signOut(auth));on("#bk",()=>{view.album=null;render()});on("[data-t]",n=>{view.tab=n.dataset.t;render()});
+  on("#out",()=>signOut(auth));on("[data-pr]",n=>{const p=n.dataset.pr.split("-");view={album:"__cal",tab:"dias",cal:{y:+p[0],m:+p[1]-1,sel:n.dataset.pr}};render();scrollTo(0,0)});on("#visto",()=>{const me=myId();setSeen(Math.max(Date.now(),...S.entries.filter(e=>e.by&&e.by!==me).map(e=>e.ts||0)));render()});on("#bk",()=>{view.album=null;render()});on("[data-t]",n=>{view.tab=n.dataset.t;render()});
   on("[data-d]",n=>dayModal(a,+n.dataset.d));on("[data-e]",n=>edit(a,null,n.dataset.e));on("[data-s]",n=>{view.sel=n.dataset.s;render()});on("#addE",()=>edit(a));
   on("#delA",()=>{const n=S.entries.filter(e=>e.album===a.id).length;
     if(!confirm("¿Eliminar el álbum «"+a.name+"» y sus "+n+(n===1?" recuerdo":" recuerdos")+"? No se puede deshacer."))return;
@@ -186,7 +186,7 @@ function bind(a){
   on("#imp",()=>$("#impf").click());const f=$("#impf");
   if(f)f.onchange=async()=>{try{const d=JSON.parse(await f.files[0].text());if(d.albums&&d.entries){S={rewards:[],juego:[],...d};save()}}catch(e){alert("Archivo no válido")}};
 }
-function openLock(){const d=diasLock(),b=$("#mbox");
+function openLock(){refreshM=null;const d=diasLock(),b=$("#mbox");
   b.innerHTML=d>0?`<img src="bg-cumple.jpg" alt="" style="width:100%;border-radius:14px;margin-bottom:10px"><div style="text-align:center"><h2 style="font-size:32px">Todavía no</h2><p style="color:var(--mute)">Este regalo se abre el 7 de enero</p><div class="n" style="font-family:'Cormorant Garamond',serif;font-size:84px;color:var(--rose);line-height:1">${d}</div><div>${d===1?"día":"días"} para el gran día</div></div><div class="acts" style="justify-content:center"><button class="btn p" id="cn">Vale</button></div>`:`<h2 style="font-size:32px">${esc(LOCK.titulo)}</h2><div class="txt">${esc(LOCK.texto||"Pronto…")}</div><div class="acts"><button class="btn p" id="cn">Cerrar</button></div>`;
   $("#cn").onclick=closeM;$("#modal").style.display="flex"}
 // ===== CALENDARIO DE ADVIENTO: SOLO SE EDITA AQUÍ =====
@@ -304,9 +304,9 @@ function dayModal(a,day){const d=DIAS[day],b=$("#mbox");b.style.maxWidth="620px"
     b.innerHTML=`<h2 style="font-size:34px;text-align:center">Día ${day}</h2><div class="tabs"><button data-k="enun" class="${tab==="enun"?"on":""}">Enunciado</button><button data-k="resp" class="${tab==="resp"?"on":""}">Respuestas</button></div>`+
     (tab==="enun"?`<h3 style="font-size:30px;margin-bottom:6px">${esc(d.titulo)}</h3><div class="txt">${esc(d.texto)}</div>`:
     (d.respuestas||d.puntos||(d.fotos||[]).length?`${d.respuestas?`<div class="ans">${esc(d.respuestas)}</div>`:""}${d.puntos?`<p class="meta">${esc(d.puntos)} besitos ganados</p>`:""}<div class="ph">${(d.fotos||[]).map(f=>`<img src="${esc(f)}" alt="Foto">`).join("")}</div>`:'<p style="color:var(--mute)">Todavía no hay respuestas.</p>'))+
-    `<div class="acts"><button class="btn p" id="cl">Cerrar</button></div>`;
-    b.querySelectorAll("[data-k]").forEach(n=>n.onclick=()=>{tab=n.dataset.k;draw()});$("#cl").onclick=closeM};
-  draw();$("#modal").style.display="flex"}
+    inter("dia-"+day,"Día "+day)+`<div class="acts"><button class="btn p" id="cl">Cerrar</button></div>`;
+    b.querySelectorAll("[data-k]").forEach(n=>n.onclick=()=>{tab=n.dataset.k;draw()});bindInter(b,()=>dayModal(a,day));$("#cl").onclick=closeM};
+  draw();refreshM=draw;$("#modal").style.display="flex"}
 function edit(a,day,eid){
   const adv=a.type==="advent",ex=eid?S.entries.find(e=>e.id===eid):S.entries.find(e=>e.album===a.id&&day&&e.day===day)||{};day=ex.day||day;
   const fl=[["title","Título"]];if(!adv)fl.push(["date","Fecha","date"]);
@@ -317,10 +317,10 @@ function edit(a,day,eid){
     const i=S.entries.findIndex(e=>e.id===id);i<0?S.entries.push(d):S.entries[i]=d;view.sel=id;
   },ex.id?()=>{if(confirm("¿Borrar?")){S.entries=S.entries.filter(e=>e.id!==ex.id);closeM();save()}}:null,true);
 }
-const closeM=()=>{$("#modal").style.display="none";$("#mbox").style.maxWidth=""};
+const closeM=()=>{refreshM=null;$("#modal").style.display="none";$("#mbox").style.maxWidth=""};
 function shrink(file){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);r(c.toDataURL("image/jpeg",.6))};i.src=URL.createObjectURL(file)})}
 function modal(title,fields,init,onSave,del,photos){
-  const v={...init,photos:[...(init.photos||[])]},b=$("#mbox");
+  refreshM=null;const v={...init,photos:[...(init.photos||[])]},b=$("#mbox");
   b.innerHTML=`<h2 style="font-size:32px">${esc(title)}</h2>`+fields.map(([k,l,t,o])=>`<label>${esc(l)}</label>${t==="area"?`<textarea data-k="${k}"></textarea>`:t==="sel"?`<select data-k="${k}">${o.map(([a,b])=>`<option value="${a}">${esc(b)}</option>`).join("")}</select>`:`<input data-k="${k}" type="${t||"text"}">`}`).join("")+
   (photos?`<label>Fotos</label><input type="file" id="fl" accept="image/*" multiple><div class="ph" id="pv"></div>`:"")+
   `<div class="acts">${del?'<button class="btn" id="dl">Borrar</button>':""}<button class="btn" id="cn">Cancelar</button><button class="btn p" id="sv">Guardar</button></div>`;
@@ -387,9 +387,9 @@ function renderTL(){
   <div class="tabs" style="flex-wrap:wrap"><button data-y="todos" class="${yr==="todos"?"on":""}">Todos</button>${years.map(y=>`<button data-y="${y}" class="${yr===y?"on":""}">${y}</button>`).join("")}<button id="addT">＋ Añadir recuerdo</button><button id="addA">＋ Nuevo álbum</button></div><div class="tline">`;
   let last="";
   for(const e of list){const y=e.date.slice(0,4),T=TIPOS[e.tipo]||TIPOS.recuerdo;if(y!==last){h+=`<div class="yr">${y}</div>`;last=y}
-    h+=`<div class="ti"><span class="tdot">${esc(e.emoji||T.e)}</span><div class="card entry"><div class="meta">${esc(fmtF(e.date))}${T.c?" · "+T.n:""}</div><h3>${esc(e.title||"Sin título")}</h3>${e.text?`<div class="txt">${esc(e.text)}</div>`:""}<div class="ph">${e.virt?ANIV.momentos.map(m=>`<img src="${esc(m.img)}" alt="${esc(m.t)}" style="max-height:110px;border-width:3px">`).join(""):e.kind==="album"?moms(e).slice(0,4).map(m=>(m.photos||[])[0]).filter(Boolean).map(p=>`<img src="${esc(p)}" alt="Foto" style="max-height:110px;border-width:3px">`).join(""):(e.photos||[]).map(p=>`<img src="${esc(p)}" alt="Foto">`).join("")}</div><div class="acts" style="justify-content:flex-start">${e.virt?'<button class="btn p" data-va="1">Ver álbum</button>':e.kind==="album"?`<button class="btn p" data-al="${esc(e.id)}">Abrir álbum</button><button class="btn" data-te="${esc(e.id)}">Editar</button>`:`<button class="btn" data-te="${esc(e.id)}">Editar</button>`}</div></div></div>`}
+    h+=`<div class="ti"><span class="tdot">${esc(e.emoji||T.e)}</span><div class="card entry"><div class="meta">${esc(fmtF(e.date))}${T.c?" · "+T.n:""}</div><h3>${esc(e.title||"Sin título")}</h3>${e.text?`<div class="txt">${esc(e.text)}</div>`:""}<div class="ph">${e.virt?ANIV.momentos.map(m=>`<img src="${esc(m.img)}" alt="${esc(m.t)}" style="max-height:110px;border-width:3px">`).join(""):e.kind==="album"?moms(e).slice(0,4).map(m=>(m.photos||[])[0]).filter(Boolean).map(p=>`<img src="${esc(p)}" alt="Foto" style="max-height:110px;border-width:3px">`).join(""):(e.photos||[]).map(p=>`<img src="${esc(p)}" alt="Foto">`).join("")}</div><div class="acts" style="justify-content:flex-start">${e.virt?'<button class="btn p" data-va="1">Ver álbum</button>':e.kind==="album"?`<button class="btn p" data-al="${esc(e.id)}">Abrir álbum</button><button class="btn" data-te="${esc(e.id)}">Editar</button>`:`<button class="btn" data-te="${esc(e.id)}">Editar</button>`}</div>${inter(e.id,e.title||"Recuerdo")}</div></div>`}
   h+=`</div>`;
-  const el=$("#app");el.innerHTML=h;
+  const el=$("#app");el.innerHTML=h;bindInter(el);
   const on=(sel,f)=>el.querySelectorAll(sel).forEach(n=>n.onclick=()=>f(n));
   on("#bk",()=>{view.album=null;render()});on("[data-y]",n=>{view.yr=n.dataset.y;render()});
   on("#addT",()=>editTL());on("#addA",()=>editAlb());on("[data-al]",n=>{view.album="__alb";view.alb=n.dataset.al;render();scrollTo(0,0)});on("[data-te]",n=>{const x=S.entries.find(o=>o.id===n.dataset.te);x&&x.kind==="album"?editAlb(x.id):editTL(x.id)});on("[data-va]",()=>{view.album="__aniv";render();scrollTo(0,0)});
@@ -453,6 +453,49 @@ function renderCal(){
   const add=()=>{const t=$("#cx").value.trim();if(!t)return;S.entries.push({id:"a"+Date.now(),album:"agenda",date:c.sel,tipo:$("#ct").value,text:t,done:false,title:"",answer:"",photos:[],author:me,ella:soyElla});save()};
   on("#ca",add);$("#cx").onkeydown=e=>{if(e.key==="Enter")add()};
 }
+let refreshM=null;
+// ===== REACCIONES Y COMENTARIOS (se guardan como entradas con album "inter") =====
+const REAC=["❤️","😂","🥹","👏"];
+const interDe=t=>S.entries.filter(e=>e.album==="inter"&&e.parent===t);
+const reacs=t=>interDe(t).filter(e=>e.tipo==="reaccion");
+const coms=t=>interDe(t).filter(e=>e.tipo==="comentario").sort((a,b)=>String(a.id).localeCompare(String(b.id)));
+function inter(t,title){const rs=reacs(t),me=myId(),n=coms(t).length;
+  return `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px">${REAC.map(x=>{const c=rs.filter(r=>r.emoji===x).length,mi=rs.some(r=>r.emoji===x&&r.author===me);return `<button class="btn ${mi?"p":""}" data-rxt="${esc(t)}" data-rxe="${x}" style="padding:4px 12px">${x}${c?" "+c:""}</button>`}).join("")}<button class="btn" data-cmt="${esc(t)}" data-ttl="${esc(title)}" style="padding:4px 14px">Comentarios${n?" ("+n+")":""}</button></div>`}
+function toggleRx(t,x){const me=myId(),id="rx-"+t+"-"+me,i=S.entries.findIndex(e=>e.id===id);
+  if(i>=0&&S.entries[i].emoji===x)S.entries.splice(i,1);
+  else{const d={id,album:"inter",tipo:"reaccion",parent:t,emoji:x,title:"",text:"",answer:"",photos:[],author:me,ella:soyElla};i>=0?S.entries[i]=d:S.entries.push(d)}
+  save()}
+function bindInter(el,back){
+  el.querySelectorAll("[data-rxt]").forEach(n=>n.onclick=()=>toggleRx(n.dataset.rxt,n.dataset.rxe));
+  el.querySelectorAll("[data-cmt]").forEach(n=>n.onclick=()=>openCom(n.dataset.cmt,n.dataset.ttl,back))}
+function openCom(t,title,back){const b=$("#mbox"),me=myId();b.style.maxWidth="";
+  const draw=()=>{const keep=$("#cm")?$("#cm").value:"",L=coms(t);
+    b.innerHTML=`<h2 style="font-size:28px">Comentarios</h2><p style="color:var(--mute);margin:0 0 10px">${esc(title)}</p>`+(L.length?L.map(e=>{const col=colDe(e);return `<div class="row" style="border:1px solid ${col};border-left:6px solid ${col};background:${col}33;padding:8px 10px;border-radius:10px;margin-bottom:6px"><span style="flex:1;white-space:pre-wrap">${esc(e.text)} <small style="color:var(--mute)">· ${e.author===me?"Tú":"Pareja"}</small></span>${e.author===me?`<button class="btn" data-cd="${esc(e.id)}" style="padding:2px 10px">✕</button>`:""}</div>`}).join(""):'<p style="color:var(--mute)">Todavía no hay comentarios.</p>')+`<div style="display:flex;gap:8px;margin-top:14px"><input id="cm" placeholder="Escribe un comentario…" style="flex:1"><button class="btn p" id="cmA">Enviar</button></div><div class="acts"><button class="btn" id="cmX">Cerrar</button></div>`;
+    $("#cm").value=keep;
+    const send=()=>{const x=$("#cm").value.trim();if(!x)return;$("#cm").value="";S.entries.push({id:"c"+Date.now(),album:"inter",tipo:"comentario",parent:t,text:x,title:"",answer:"",photos:[],author:me,ella:soyElla});save()};
+    $("#cmA").onclick=send;$("#cm").onkeydown=e=>{if(e.key==="Enter")send()};
+    b.querySelectorAll("[data-cd]").forEach(n=>n.onclick=()=>{if(confirm("¿Borrar comentario?")){S.entries=S.entries.filter(o=>o.id!==n.dataset.cd);save()}});
+    $("#cmX").onclick=()=>back?back():closeM()};
+  draw();refreshM=draw;$("#modal").style.display="flex"}
+// ===== PORTADA: PRÓXIMAMENTE Y NOVEDADES =====
+const diasHasta=k=>Math.round((new Date(k+"T00:00:00")-new Date(ymd(new Date())+"T00:00:00"))/864e5);
+function proximos(){const hoy=ymd(new Date()),L=S.entries.filter(e=>e.album==="agenda"&&e.date&&e.date>=hoy&&!(e.tipo==="tarea"&&e.done)).sort((a,b)=>a.date.localeCompare(b.date)||String(a.id).localeCompare(String(b.id))).slice(0,5);
+  if(!L.length)return "";
+  return `<div class="card entry"><div class="meta">Próximamente</div>${L.map(e=>{const T=CTIPOS[e.tipo]||CTIPOS.nota,col=colDe(e),d=diasHasta(e.date);
+    return `<div class="row" data-pr="${esc(e.date)}" style="cursor:pointer;border:1px solid ${col};border-left:6px solid ${col};background:${col}33;padding:8px 10px;border-radius:10px;margin-bottom:6px"><span style="flex:1">${T.e?`<strong>${T.e} ${esc(T.n)}</strong> · `:""}${esc(e.text)}</span><small style="color:var(--mute);white-space:nowrap">${d===0?"Hoy":d===1?"Mañana":"En "+d+" días"}</small></div>`}).join("")}</div>`}
+const VK=()=>"diario-visto-"+myId();
+const getSeen=()=>{try{return +localStorage.getItem(VK())||0}catch(e){return 0}};
+const setSeen=t=>{try{localStorage.setItem(VK(),String(t))}catch(e){}};
+const tituloDe=t=>{if(t==="__aniv")return ANIV.titulo;const m=/^dia-(\d+)$/.exec(t);if(m)return "Día "+m[1];const x=S.entries.find(e=>e.id===t);return x?(x.title||x.text||"un recuerdo"):"un recuerdo"};
+const corto=(x,n)=>{x=String(x||"");return x.length>n?x.slice(0,n)+"…":x};
+function descCambio(e){const nuevo=e.cr&&e.cr===e.ts;
+  if(e.album==="inter")return e.tipo==="comentario"?"Comentó en «"+corto(tituloDe(e.parent),40)+"»: "+corto(e.text,60):"Reaccionó "+(e.emoji||"")+" a «"+corto(tituloDe(e.parent),40)+"»";
+  if(e.album==="agenda"){const T=CTIPOS[e.tipo]||CTIPOS.nota;return (nuevo?"Añadió":"Actualizó")+" en el calendario ("+String(e.date||"").split("-").reverse().join("/")+"): "+(T.e?T.e+" ":"")+T.n+" · "+corto(e.text,50)}
+  if(e.tipo==="momento")return (nuevo?"Añadió":"Editó")+" un momento en «"+corto(tituloDe(e.parent),40)+"»: "+corto(e.title,50);
+  return (nuevo?"Añadió":"Editó")+(e.kind==="album"?" un álbum: «":" un recuerdo: «")+corto(e.title||e.text,50)+"»"}
+function novedades(){const me=myId(),seen=getSeen(),L=S.entries.filter(e=>e.by&&e.by!==me&&e.ts>seen).sort((a,b)=>b.ts-a.ts);
+  if(!L.length)return "";
+  return `<div class="card entry"><div class="meta">Novedades de tu pareja</div>${L.slice(0,6).map(e=>`<div class="row"><span>${esc(descCambio(e))}</span></div>`).join("")}${L.length>6?`<p style="color:var(--mute);margin:8px 0 0">y ${L.length-6} más</p>`:""}<div class="acts"><button class="btn p" id="visto">Marcar como visto</button></div></div>`}
 function renderAniv(){
   $("#snow").style.display="none";
   $("#app").innerHTML=`<button class="back" id="bk">← Volver</button>
@@ -463,7 +506,7 @@ function renderAniv(){
 }
 for(let i=0;i<20;i++){const h=document.createElement("i");h.textContent=["❤","💗","🤍","💕"][i%4];h.style.cssText=`left:${Math.random()*100}%;font-size:${12+Math.random()*20}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;$("#hearts").appendChild(h)}
 function render(){
-  if(user)return renderApp();
+  if(user){renderApp();if(refreshM)refreshM();return}
   $("#hearts").style.display="none";$("#bgimg").style.display="none";
   $("#snow").style.display="none";
   $("#app").innerHTML=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Entra para ver vuestros recuerdos</p><div class="orn">✦ ✦ ✦</div></div>
