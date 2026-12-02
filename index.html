@@ -154,7 +154,6 @@ function renderApp(){
     const big=(attr,cls,em,name,sub)=>`<button class="card alb" ${attr}><div class="cover ${cls}" ${BGC[cls]?`style="background-image:linear-gradient(rgba(10,25,30,.05),rgba(10,25,30,.4)),url(${BGC[cls]});background-size:cover;background-position:center 30%"`:""}>${BGC[cls]?"":em}</div><div class="t"><h3>${name}</h3><small>${sub}</small></div></button>`;
     const adv0=S.albums.find(x=>x.type==="advent"),d0=diasLock(),nTL=S.entries.filter(e=>e.album==="timeline").length,ug=desbloq().length,pendT=S.entries.filter(e=>e.album==="agenda"&&e.tipo==="tarea"&&!e.done).length;
     h=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Los días que no queremos olvidar</p><div class="orn">✦ ✦ ✦</div></div>${novedades()}${proximos()}<div class="grid">`+
-    big('id="lockA"',"lockc","",esc(LOCK.nombre),d0>0?"Se abre en "+d0+(d0===1?" día":" días"):"¡Ya se puede abrir!")+
     (adv0?big(`data-a="${esc(adv0.id)}"`,"advc","",esc(adv0.name),Object.keys(DIAS).length+" de 24 días"):"")+
     big('data-a="__tl"',"tlc","","Nuestra línea del tiempo","Nuestros días, año a año")+
     big('data-a="__cal"',"calc","","Calendario",pendT?pendT+(pendT===1?" cosa pendiente":" cosas pendientes"):"Mensajes, citas y cosas por hacer")+
@@ -185,7 +184,7 @@ function bind(a){
   on("#delA",()=>{const n=S.entries.filter(e=>e.album===a.id).length;
     if(!confirm("¿Eliminar el álbum «"+a.name+"» y sus "+n+(n===1?" recuerdo":" recuerdos")+"? No se puede deshacer."))return;
     S.albums=S.albums.filter(x=>x.id!==a.id);S.entries=S.entries.filter(e=>e.album!==a.id);view.album=null;save();scrollTo(0,0)});
-  on("#anivA",()=>{view={album:"__aniv",tab:"dias"};render();scrollTo(0,0)});on("#lockA",()=>openLock());on("#newA",()=>modal("Nuevo álbum",[["name","Nombre"],["desc","Descripción","area"]],{},v=>{if(v.name)S.albums.push({id:"a"+Date.now(),name:v.name,emoji:"",desc:v.desc||"",type:"normal"})}));
+  on("#anivA",()=>{view={album:"__aniv",tab:"dias"};render();scrollTo(0,0)});on("#newA",()=>modal("Nuevo álbum",[["name","Nombre"],["desc","Descripción","area"]],{},v=>{if(v.name)S.albums.push({id:"a"+Date.now(),name:v.name,emoji:"",desc:v.desc||"",type:"normal"})}));
   on("[data-rw]",n=>{S.rewards[n.dataset.rw].done=!S.rewards[n.dataset.rw].done;save()});
   on("[data-rd]",n=>{if(confirm("¿Borrar premio?")){S.rewards.splice(n.dataset.rd,1);save()}});
   on("#addR",()=>modal("Nuevo premio",[["title","Premio"],["cost","Coste en besitos","number"]],{},v=>{if(v.title)S.rewards.push({id:"r"+Date.now(),title:v.title,cost:+v.cost||0,done:false})}));
@@ -599,18 +598,18 @@ const fmtF=d=>new Date(d+"T00:00:00").toLocaleDateString("es-ES",{day:"numeric",
 function renderTL(){
   $("#snow").style.display="none";
   const real=S.entries.filter(e=>e.album==="timeline"&&e.tipo!=="momento");
-  const all=[...real,{id:"__aniv",virt:1,tipo:"especial",date:"2026-10-31",emoji:"💞",title:ANIV.titulo,text:"Cuenca, cine, sushi y dormir juntos."}].filter(e=>e.date).sort((x,y)=>x.date.localeCompare(y.date)||String(x.id).localeCompare(String(y.id)));
+  const all=[...real,{id:"__aniv",virt:1,tipo:"especial",date:"2026-10-31",emoji:"💞",title:ANIV.titulo,text:"Cuenca, cine, sushi y dormir juntos."},{id:"__lock",virt:1,lock:1,tipo:"especial",date:LOCK.fecha,emoji:"🎂",title:LOCK.nombre,text:diasLock()>0?"Se abre en "+diasLock()+(diasLock()===1?" día":" días"):"¡Ya se puede abrir!"}].filter(e=>e.date).sort((x,y)=>x.date.localeCompare(y.date)||String(x.id).localeCompare(String(y.id)));
   const years=[...new Set(all.map(e=>e.date.slice(0,4)))],yr=years.includes(view.yr)?view.yr:"todos",list=yr==="todos"?all:all.filter(e=>e.date.startsWith(yr));
   let h=`<button class="back" id="bk">← Volver</button><div class="head"><h2>Nuestra línea del tiempo</h2><p>Años de citas, quedadas y días que no queremos olvidar.</p></div>
   <div class="tabs" style="flex-wrap:wrap"><button data-y="todos" class="${yr==="todos"?"on":""}">Todos</button>${years.map(y=>`<button data-y="${y}" class="${yr===y?"on":""}">${y}</button>`).join("")}<button id="addT">＋ Añadir recuerdo</button><button id="addA">＋ Nuevo álbum</button></div><div class="tline">`;
   let last="";
   for(const e of list){const y=e.date.slice(0,4),T=TIPOS[e.tipo]||TIPOS.recuerdo;if(y!==last){h+=`<div class="yr">${y}</div>`;last=y}
-    h+=`<div class="ti"><span class="tdot">${esc(e.emoji||T.e)}</span><div class="card entry"><div class="meta">${esc(fmtF(e.date))}${T.c?" · "+(T.s?T.e+" ":"")+T.n:""}</div><h3>${esc(e.title||"Sin título")}</h3>${e.text?`<div class="txt">${esc(e.text)}</div>`:""}<div class="ph">${e.virt?ANIV.momentos.map(m=>`<img src="${esc(m.img)}" alt="${esc(m.t)}" style="max-height:110px;border-width:3px">`).join(""):e.kind==="album"?moms(e).slice(0,4).map(m=>(m.photos||[])[0]).filter(Boolean).map(p=>`<img src="${esc(p)}" alt="Foto" style="max-height:110px;border-width:3px">`).join(""):(e.photos||[]).map(p=>`<img src="${esc(p)}" alt="Foto">`).join("")}</div><div class="acts" style="justify-content:flex-start">${e.virt?'<button class="btn p" data-va="1">Ver álbum</button>':e.kind==="album"?`<button class="btn p" data-al="${esc(e.id)}">Abrir álbum</button><button class="btn" data-te="${esc(e.id)}">Editar</button>`:`<button class="btn" data-te="${esc(e.id)}">Editar</button>`}</div>${inter(e.id,e.title||"Recuerdo")}</div></div>`}
+    h+=`<div class="ti"><span class="tdot">${esc(e.emoji||T.e)}</span><div class="card entry"><div class="meta">${esc(fmtF(e.date))}${T.c?" · "+(T.s?T.e+" ":"")+T.n:""}</div><h3>${esc(e.title||"Sin título")}</h3>${e.text?`<div class="txt">${esc(e.text)}</div>`:""}<div class="ph">${e.lock?'<img src="bg-cumple.jpg" alt="" style="max-height:110px;border-width:3px">':e.virt?ANIV.momentos.map(m=>`<img src="${esc(m.img)}" alt="${esc(m.t)}" style="max-height:110px;border-width:3px">`).join(""):e.kind==="album"?moms(e).slice(0,4).map(m=>(m.photos||[])[0]).filter(Boolean).map(p=>`<img src="${esc(p)}" alt="Foto" style="max-height:110px;border-width:3px">`).join(""):(e.photos||[]).map(p=>`<img src="${esc(p)}" alt="Foto">`).join("")}</div><div class="acts" style="justify-content:flex-start">${e.lock?'<button class="btn p" data-vl="1">'+(diasLock()>0?"🔒 Ver":"Abrir álbum")+'</button>':e.virt?'<button class="btn p" data-va="1">Ver álbum</button>':e.kind==="album"?`<button class="btn p" data-al="${esc(e.id)}">Abrir álbum</button><button class="btn" data-te="${esc(e.id)}">Editar</button>`:`<button class="btn" data-te="${esc(e.id)}">Editar</button>`}</div>${inter(e.id,e.title||"Recuerdo")}</div></div>`}
   h+=`</div>`;
   const el=$("#app");el.innerHTML=h;bindInter(el);
   const on=(sel,f)=>el.querySelectorAll(sel).forEach(n=>n.onclick=()=>f(n));
   on("#bk",()=>{view.album=null;render()});on("[data-y]",n=>{view.yr=n.dataset.y;render()});
-  on("#addT",()=>editTL());on("#addA",()=>editAlb());on("[data-al]",n=>{view.album="__alb";view.alb=n.dataset.al;render();scrollTo(0,0)});on("[data-te]",n=>{const x=S.entries.find(o=>o.id===n.dataset.te);x&&x.kind==="album"?editAlb(x.id):editTL(x.id)});on("[data-va]",()=>{view.album="__aniv";render();scrollTo(0,0)});
+  on("#addT",()=>editTL());on("#addA",()=>editAlb());on("[data-al]",n=>{view.album="__alb";view.alb=n.dataset.al;render();scrollTo(0,0)});on("[data-te]",n=>{const x=S.entries.find(o=>o.id===n.dataset.te);x&&x.kind==="album"?editAlb(x.id):editTL(x.id)});on("[data-va]",()=>{view.album="__aniv";render();scrollTo(0,0)});on("[data-vl]",()=>openLock());
 }
 const moms=e=>S.entries.filter(m=>m.tipo==="momento"&&m.parent===e.id).sort((a,b)=>(a.orden||0)-(b.orden||0));
 function renderAlb(){
@@ -704,7 +703,7 @@ function proximos(){const hoy=ymd(new Date()),L=S.entries.filter(e=>e.album==="a
 const VK=()=>"diario-visto-"+myId();
 const getSeen=()=>{try{return +localStorage.getItem(VK())||0}catch(e){return 0}};
 const setSeen=t=>{try{localStorage.setItem(VK(),String(t))}catch(e){}};
-const tituloDe=t=>{if(t==="__aniv")return ANIV.titulo;const m=/^dia-(\d+)$/.exec(t);if(m)return "Día "+m[1];const x=S.entries.find(e=>e.id===t);return x?(x.title||x.text||"un recuerdo"):"un recuerdo"};
+const tituloDe=t=>{if(t==="__aniv")return ANIV.titulo;if(t==="__lock")return LOCK.nombre;const m=/^dia-(\d+)$/.exec(t);if(m)return "Día "+m[1];const x=S.entries.find(e=>e.id===t);return x?(x.title||x.text||"un recuerdo"):"un recuerdo"};
 const corto=(x,n)=>{x=String(x||"");return x.length>n?x.slice(0,n)+"…":x};
 function descCambio(e){const nuevo=e.cr&&e.cr===e.ts;
   if(e.album==="inter")return e.tipo==="comentario"?"Comentó en «"+corto(tituloDe(e.parent),40)+"»: "+corto(e.text,60):"Reaccionó "+(e.emoji||"")+" a «"+corto(tituloDe(e.parent),40)+"»";
