@@ -113,7 +113,7 @@ import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "htt
 import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // ===== ÁLBUM BLOQUEADO (solo se edita desde aquí) =====
 // Hasta la fecha no se puede abrir. Cuando lo tengamos, se rellena aquí.
-const LOCK={nombre:"Tu cumpleaños",fecha:"2026-12-15",titulo:"Tu cumpleaños",texto:""};
+const LOCK={nombre:"Tu cumpleaños",fecha:"2027-01-07",titulo:"Tu cumpleaños",texto:""};
 const diasLock=()=>{const t=new Date(LOCK.fecha+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
 // ===== ÁLBUM ESPECIAL: ANIVERSARIO (se edita aquí) =====
 const ANIV={fecha:"31 de octubre de 2026",titulo:"Nuestro aniversario",momentos:[
