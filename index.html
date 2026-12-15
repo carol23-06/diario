@@ -64,6 +64,7 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .cgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:18px}.cg{text-align:center;color:var(--mute);font-size:12px}
 .cd{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cd i{font-style:normal;font-size:11px;color:var(--rose);min-height:16px;line-height:16px;display:flex;gap:3px;align-items:center;justify-content:center}.cd.hoy{border:2px solid var(--rose)}.cd.sel{background:var(--rose);color:#fff}.cd.sel i{color:#fff}
+body.jl{--bg:#fff;--bg2:#fff;--g:#fff;--card:#f4f6f7;--ink:#1c2b2f;--mute:#5b7075;--rose:#e8704a;--gold:#b8691f;--line:#d5dde0;--sh:0 4px 14px #0001;color-scheme:light;background:#fff}body.jl .sdk{border-color:#1c2b2f99}
 #bgimg{display:none;position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;opacity:.32;pointer-events:none}
 .advc{background:linear-gradient(135deg,#e8704a,#ffb08f)}
 .sdk{display:grid;grid-template-columns:repeat(9,1fr);max-width:430px;margin:14px auto;border:2px solid #ffffff88;border-radius:10px;overflow:hidden;position:relative;user-select:none;touch-action:manipulation}.sdk>div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,5.6vw,28px);cursor:pointer}.sn{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:clamp(7px,2.3vw,11px);font-weight:500;color:var(--mute);line-height:1}.sn span{display:flex;align-items:center;justify-content:center}.spad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:430px;margin:0 auto}.spad button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 0 4px;font:inherit;font-size:clamp(18px,5.5vw,24px);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}.spad small{font-size:10px;color:var(--mute)}
@@ -368,7 +369,7 @@ function modal(title,fields,init,onSave,del,photos){
 }
 for(let i=0;i<22;i++){const s=document.createElement("i");s.textContent="●";s.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*15}s`;$("#snow").appendChild(s)}
 const BGC={advc:"bg-adviento.jpg",tlc:"bg-timeline.jpg",gamec:"bg-juegos.jpg",calc:"bg-calendario.jpg",lockc:"bg-cumple.jpg"};
-function setBg(){const a=S.albums.find(x=>x.id===view.album),k=a&&a.type==="advent"?"advc":{__tl:"tlc",__juegos:"gamec",__cal:"calc"}[view.album],el=$("#bgimg");el.style.display=k?"block":"none";if(k)el.style.backgroundImage=`url(${BGC[k]})`}
+function setBg(){const a=S.albums.find(x=>x.id===view.album),k=a&&a.type==="advent"?"advc":{__tl:"tlc",__juegos:"gamec",__cal:"calc"}[view.album],el=$("#bgimg");const jl=view.album==="__juegos"&&!!view.jg;document.body.classList.toggle("jl",jl);el.style.display=k&&!jl?"block":"none";if(k)el.style.backgroundImage=`url(${BGC[k]})`}
 const GREEN="#4cc38a",BLUE="#4ea8ff",ELLA_H="e0e65aa391f3ce5e44309167a7a4153b712fb26174b0bfb05aa995f1f1dcfbe8";
 let soyElla=false;
 // Nombre de la otra persona: a ti te sale Ariadna y a ella Carolina
@@ -428,7 +429,7 @@ function cobrar48(){if(!g48||g48.cobrado)return;g48.cobrado=true;const p=pts48()
 function jug48(dir){if(!g48||g48.over)return;const r=slide48(g48.b,dir);if(!r.moved)return;
   g48.b=r.b;g48.score+=r.gain;g48.max=Math.max(g48.max,...g48.b);add48();if(!puede48(g48.b))g48.over=true;g48sv();draw48();if(g48.over)cobrar48()}
 function draw48(){const el=$("#g48");if(!el||!g48)return;
-  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#0003;padding:8px;border-radius:16px;position:relative">${g48.b.map(v=>{const c=T48[v]||["#3c3a32","#fff"];return `<div style="aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${v>=1000?20:v>=100?26:32}px;background:${v?c[0]:"#ffffff14"};color:${c[1]}">${v||""}</div>`}).join("")}${g48.over?`<div style="position:absolute;inset:0;border-radius:16px;background:#0d1b1fdd;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:12px"><h2 style="font-size:36px">${g48.fin?"Partida terminada":"Sin movimientos"}</h2><p style="margin:6px 0 0">Ficha más alta: ${g48.max} (nivel ${nivel48(g48.max)})</p>${g48.ganado?`<p style="margin:6px 0 0;color:var(--gold)">+${g48.ganado.ind} puntos individuales · +${g48.ganado.com} comunes</p>`:""}</div>`:""}</div>`;
+  el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#d9dfe2;padding:8px;border-radius:16px;position:relative">${g48.b.map(v=>{const c=T48[v]||["#3c3a32","#fff"];return `<div style="aspect-ratio:1;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${v>=1000?20:v>=100?26:32}px;background:${v?c[0]:"#e9eef0"};color:${c[1]}">${v||""}</div>`}).join("")}${g48.over?`<div style="position:absolute;inset:0;border-radius:16px;background:#ffffffe6;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:12px"><h2 style="font-size:36px">${g48.fin?"Partida terminada":"Sin movimientos"}</h2><p style="margin:6px 0 0">Ficha más alta: ${g48.max} (nivel ${nivel48(g48.max)})</p>${g48.ganado?`<p style="margin:6px 0 0;color:var(--gold)">+${g48.ganado.ind} puntos individuales · +${g48.ganado.com} comunes</p>`:""}</div>`:""}</div>`;
   $("#g48s").textContent=g48.score;const p=pts48();
   $("#g48i").innerHTML=`Ficha más alta: ${g48.max} · nivel ${nivel48(g48.max)}<br>${g48.cobrado?"Puntos ya cobrados":"Al terminar: +"+p.ind+" individuales · +"+p.com+" comunes"}`}
 function renderG48(){
@@ -570,15 +571,15 @@ function sudSolo(nueva){
 function sudDraw(){
   const V=sudView(),bd=$("#sb");if(!V||!bd)return;
   const sel=sud.sel,sv=sel>=0?V.v[sel]:0,notes=sudNotes();let h="";
-  for(let i=0;i<81;i++){const r=(i/9)|0,c=i%9,val=V.v[i];let bg="#ffffff0f";
-    if(sel>=0){if(i===sel)bg="#ff8a6577";else if(sv&&val===sv)bg="#ff8a6544";else if(sudPeer(sel,i))bg="#ffffff22"}
+  for(let i=0;i<81;i++){const r=(i/9)|0,c=i%9,val=V.v[i];let bg="#f4f6f7";
+    if(sel>=0){if(i===sel)bg="#ffb596";else if(sv&&val===sv)bg="#ffd9c9";else if(sudPeer(sel,i))bg="#e6ecee"}
     if(sud.flash===i)bg="#e5484dcc";
-    const col=V.own[i]===0?"#fff":V.own[i]===3?"#ffd479":V.own[i]===1?MYC():PC(),bR=c%3===2&&c<8?"2px solid #ffffff88":"1px solid #ffffff22",bB=r%3===2&&r<8?"2px solid #ffffff88":"1px solid #ffffff22";
+    const GR="#1f9d63",BL="#1e7fd8",col=V.own[i]===0?"#1c2b2f":V.own[i]===3?"#c27a00":V.own[i]===1?(soyElla?GR:BL):(soyElla?BL:GR),bR=c%3===2&&c<8?"2px solid #1c2b2f99":"1px solid #1c2b2f22",bB=r%3===2&&r<8?"2px solid #1c2b2f99":"1px solid #1c2b2f22";
     h+=`<div data-c="${i}" style="background:${bg};color:${col};font-weight:${V.own[i]===0?700:600};border-right:${c<8?bR:"0"};border-bottom:${r<8?bB:"0"}">${val||(notes[i]?`<div class="sn">${[1,2,3,4,5,6,7,8,9].map(d=>`<span>${notes[i]&(1<<d)?d:""}</span>`).join("")}</div>`:"")}</div>`}
   if(V.done){let t;
     if(V.coop)t=V.fin?`<p style="margin:6px 0 0;color:var(--gold)">+${V.pts} puntos comunes</p>`:`<p style="margin:6px 0 0;color:var(--mute)">${V.s.creador===myId()?"Sumando puntos…":"Los puntos se sumarán cuando "+PN()+" abra la app."}</p>`;
     else t=V.ganado?`<p style="margin:6px 0 0;color:var(--gold)">+${V.ganado.ind} puntos individuales · +${V.ganado.com} comunes</p>`:"";
-    h+=`<div style="position:absolute;inset:0;background:#0d1b1fdd;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:12px"><h2 style="font-size:36px">¡Sudoku resuelto! 🎉</h2><p style="margin:6px 0 0">Errores: ${V.err}</p>${t}</div>`}
+    h+=`<div style="position:absolute;inset:0;background:#ffffffe6;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:12px"><h2 style="font-size:36px">¡Sudoku resuelto! 🎉</h2><p style="margin:6px 0 0">Errores: ${V.err}</p>${t}</div>`}
   bd.innerHTML=h;
   const cnt=Array(10).fill(0);V.v.forEach(x=>{if(x)cnt[x]++});
   $("#sp").innerHTML=[1,2,3,4,5,6,7,8,9].map(d=>{const mio=V.mine.includes(d),lleno=cnt[d]>=9;
@@ -760,7 +761,7 @@ for(let i=0;i<20;i++){const h=document.createElement("i");h.textContent=["❤","
 function render(){
   upd();
   if(user){renderApp();if(refreshM)refreshM();return}
-  $("#hearts").style.display="none";$("#bgimg").style.display="none";
+  $("#hearts").style.display="none";$("#bgimg").style.display="none";document.body.classList.remove("jl");
   $("#snow").style.display="none";
   $("#app").innerHTML=`<div class="hero"><h1>Nuestro <em>diario</em></h1><p>Entra para ver vuestros recuerdos</p><div class="orn">✦ ✦ ✦</div></div>
   <div class="card entry" style="max-width:380px;margin:0 auto"><label>Correo</label><input id="em" type="email" autocomplete="username"><label>Contraseña</label><input id="pw" type="password" autocomplete="current-password"><p id="err" style="color:var(--rose);min-height:22px;margin:8px 0 0"></p><div class="acts"><button class="btn p" id="go">Entrar</button></div></div>`;
