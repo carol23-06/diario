@@ -65,25 +65,6 @@ h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0
 .cd{aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cd i{font-style:normal;font-size:11px;color:var(--rose);min-height:16px;line-height:16px;display:flex;gap:3px;align-items:center;justify-content:center}.cd.hoy{border:2px solid var(--rose)}.cd.sel{background:var(--rose);color:#fff}.cd.sel i{color:#fff}
 body.jl{--bg:#fff;--bg2:#fff;--g:#fff;--card:#f4f6f7;--ink:#1c2b2f;--mute:#5b7075;--rose:#e8704a;--gold:#b8691f;--line:#d5dde0;--sh:0 4px 14px #0001;color-scheme:light;background:#fff}body.jl .sdk{border-color:#1c2b2f99}
-.lbo{position:fixed;inset:0;z-index:8;overflow:auto;background:radial-gradient(900px 600px at 50% 30%,#4a2430,#1b0f14);color:#3b2a22;display:flex;flex-direction:column;align-items:center;padding:16px 12px 30px}
-.lbo .x{position:fixed;top:10px;right:12px;z-index:3;background:#0006;color:#fff;border:0;border-radius:20px;padding:6px 14px;cursor:pointer;font:inherit;font-size:14px}
-.lbo .sc{width:100%;display:none;flex-direction:column;align-items:center;margin:auto 0;animation:lin0 .8s}.lbo .sc.on{display:flex}@keyframes lin0{from{opacity:0;transform:translateY(14px)}}
-.lbo .hint{color:#e8cfa8;font:italic 20px "Cormorant Garamond",serif;margin-top:26px;text-align:center}
-.env{position:relative;width:min(84vw,340px);height:min(56vw,226px);cursor:pointer;margin-top:10vh}.env>*{position:absolute;transition:transform 1s ease}
-.env .bk{inset:0;background:#b98f66;border-radius:8px;box-shadow:0 18px 40px #000a}
-.env .lt{left:7%;right:7%;top:6%;bottom:8%;background:#fffaf0;border-radius:4px;z-index:1;transition:transform 1s ease .7s}
-.env .fr{inset:0;z-index:2;background:#d8b48c;border-radius:8px;clip-path:polygon(0 100%,0 28%,50% 64%,100% 28%,100% 100%)}
-.env .fl{left:0;top:0;width:100%;height:64%;background:#c79e73;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;z-index:3;transition:transform .7s ease,z-index 0s .35s}
-.env .sl{left:calc(50% - 22px);top:calc(64% - 30px);font-size:40px;line-height:44px;z-index:4;transition:opacity .4s}
-.env.open .fl{transform:rotateX(180deg);z-index:0}.env.open .sl{opacity:0}.env.open .lt{transform:translateY(-62%)}.env.open{animation:envf .5s 2.6s forwards}@keyframes envf{to{opacity:0;transform:scale(.9)}}
-.pap{background:#fffaf0;border-radius:6px;box-shadow:0 18px 50px #000a;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;line-height:1.5;color:#3b2a22}
-.pap p{margin:0 0 .85em}.pap h2{font-size:34px;margin:0 0 .5em;color:#9a3b2c;font-weight:600}.pap img{width:100%;border-radius:8px;margin:0 0 12px}
-.carta{width:min(94vw,620px);padding:28px 26px 10px;margin:34px 0 14px}.carta .btn{margin:10px 0 20px}
-.cov{width:min(78vw,300px);aspect-ratio:3/4;background:linear-gradient(135deg,#6b2c33,#3f1519);border-radius:6px 14px 14px 6px;border-left:14px solid #2a0d10;box-shadow:0 20px 50px #000b;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#e8cb86;font-family:"Cormorant Garamond",serif;padding:20px;transform-origin:left center;transition:transform 1s ease,opacity .5s .6s}.cov h1{font-size:38px;line-height:1.05;margin:10px 0;font-weight:600}.cov .o{letter-spacing:.4em;font-size:14px}.cov.go{transform:perspective(1200px) rotateY(-150deg);opacity:0}
-.rd{width:min(94vw,520px);display:none;flex-direction:column;align-items:center}.rd.on{display:flex;animation:lin0 .8s}
-.lpg{width:100%;height:min(72vh,640px);overflow:auto;padding:26px 24px;transform-origin:left center;transition:transform .3s ease,opacity .3s}.lpg.out{transform:perspective(1400px) rotateY(calc(var(--d)*-80deg));opacity:.15}.lpg.in{animation:fin .35s ease}@keyframes fin{from{transform:perspective(1400px) rotateY(calc(var(--d)*80deg));opacity:.15}}
-.lpg .sub{color:#9a7a5a;font-size:16px;letter-spacing:.12em;text-transform:uppercase;margin:-6px 0 12px}.lpg .ix{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed #d9c7a8;padding:10px 2px;font:inherit;color:inherit;cursor:pointer}.lpg .ix:hover{color:#9a3b2c}
-.nav{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:14px;color:#e8cfa8;font:italic 18px "Cormorant Garamond",serif}.nav button{background:#ffffff1a;color:#fff;border:0;border-radius:30px;padding:8px 18px;cursor:pointer;font:inherit;font-style:normal;font-size:15px}.nav button:disabled{opacity:.25;cursor:default}
 #bgimg{display:none;position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;opacity:.32;pointer-events:none}
 .advc{background:linear-gradient(135deg,#e8704a,#ffb08f)}
 .sdk{display:grid;grid-template-columns:repeat(9,1fr);max-width:430px;margin:14px auto;border:2px solid #ffffff88;border-radius:10px;overflow:hidden;position:relative;user-select:none;touch-action:manipulation}.sdk>div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(17px,5.6vw,28px);cursor:pointer}.sn{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:clamp(7px,2.3vw,11px);font-weight:500;color:var(--mute);line-height:1}.sn span{display:flex;align-items:center;justify-content:center}.spad{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;max-width:430px;margin:0 auto}.spad button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 0 4px;font:inherit;font-size:clamp(18px,5.5vw,24px);cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.1}.spad small{font-size:10px;color:var(--mute)}
@@ -125,35 +106,14 @@ footer{text-align:center;margin-top:40px;color:var(--mute);font-size:13px}footer
 <div id="modal"><div class="card" id="mbox"></div></div>
 <script type="module">
 import {cfg} from "./firebase-config.js";
+import {LIBRO} from "./libro.js";
+import {abrirLibro} from "./libro-ui.js";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 // ===== ÁLBUM BLOQUEADO (solo se edita desde aquí) =====
 // Hasta la fecha no se puede abrir. Cuando lo tengamos, se rellena aquí.
-const LOCK={nombre:"Tu cumpleaños",fecha:"2027-01-07",titulo:"Tu cumpleaños",texto:""};
-// ===== LIBRO DEL CUMPLEAÑOS (se edita aquí) =====
-// "carta": la primera línea es el título; cada línea nueva es un párrafo.
-// "dias": un capítulo por día. Añade o quita bloques {t,sub,txt,img}. t = título del capítulo, sub = fecha/subtítulo (opcional),
-// txt = lo que escribes (cada línea nueva es un párrafo), img = foto opcional (nombre del archivo subido junto al index.html).
-const LIBRO={portada:"Para ti, en tus 20",fin:"Continuará… ❤️",carta:`Para ti, en tus 20. ❤️
-Bueno, AMOORR, supongo que lo primero que te preguntarás al abrir esto es qué narices es y por qué tienes un diario entre las manos. Pues bien, resulta que llevo un tiempo dándole vueltas a una idea y, aunque seguramente no sea el regalo más caro, grande ni espectacular que hayas recibido, espero que sí sea uno de esos que guardes con mucho cariño y al que vuelvas de vez en cuando.
-Todo empezó con una cosita que quizá no te esperabas: tu calendario de Adviento. Cuando empezaste a prepararme todas esas pruebas, una para cada día, me hizo muchísima ilusión. No solamente por las pruebas en sí, sino por el tiempo que habías dedicado a pensar en ellas, prepararlas y buscar la manera de sorprenderme cada día. Me pareció una forma superbonita de demostrar cariño y de hacer que cada jornada tuviera algo especial. Y, mientras iba descubriendo todas las sorpresas que me habías preparado, se me ocurrió que yo también quería hacer algo por ti.
-Por otro lado, también tenía muy presente el diario de Noa. No sé si te acuerdas, pero siempre me ha parecido preciosa esa idea de guardar por escrito los días, los recuerdos y los sentimientos para que, aunque pase el tiempo, puedas volver a ellos y recordar cómo te sentías en cada momento. Y pensé: ¿por qué no hacer algo parecido contigo?
-Así que decidí empezar a escribir. Todos los días que pudiera, quería dejarte unas líneas, contarte qué había hecho, qué cosas me habían llamado la atención, qué me había hecho gracia o en qué momentos me había acordado de ti. Pero, sobre todo, quería que en cada página pudieras encontrar un poquito de lo mucho que te quiero.
-Porque hay algo que quizás no te digo tantas veces como debería, y es que estás muchísimo más presente en mi vida de lo que a veces imaginas. Me acuerdo de ti cuando veo algo que sé que te gustaría, cuando descubro un sitio al que me encantaría llevarte, cuando escucho alguna canción que me recuerda a nosotras o cuando simplemente estoy haciendo cualquier tontería y pienso en lo mucho que me gustaría compartirla contigo. Y precisamente por eso quería guardar todos esos pequeños momentos aquí.
-No quiero que este diario sea solamente una recopilación de los sitios que he visitado, las cosas que he hecho o los días que han pasado. Quiero que sea una recopilación de todo lo que me haces sentir, incluso en los días en los que no estamos juntas. Quiero que puedas leer una página y saber que ese día, aunque estuviera a kilómetros de ti, había pensado en ti. Que puedas descubrir todas esas pequeñas cosas que quizá nunca llegué a contarte y que, de alguna manera, también forman parte de nuestra historia.
-Y ahora viene lo bonito: hoy empiezas tus 20 años. ¡¡DOS DÉCADAS YA, VIEJAAA!! JAJAJAJA. Parece mentira lo rápido que pasa el tiempo, ¿verdad? Una nueva etapa, un montón de experiencias por vivir, sitios por conocer, personas por descubrir y muchísimas cosas que todavía te quedan por hacer. Y ojalá, de una forma u otra, yo pueda seguir estando a tu lado para verlo todo.
-No sé cómo seremos dentro de unos años, qué estaremos haciendo, dónde viviremos o cuántas cosas habrán cambiado. Pero sí sé que me hace muchísima ilusión imaginar un futuro en el que sigamos compartiendo viajes, planes improvisados, tardes de sofá, risas por cualquier tontería y también esos días en los que no hace falta hacer absolutamente nada para estar bien.
-Me gustaría que algún día, cuando tengas un ratito libre, puedas volver a abrir este diario y leer alguna de sus páginas. Que te rías con las tonterías que escribía, que recuerdes aquellos días y que puedas ver cuánto te quería ya entonces. Porque seguramente habrá cosas que se nos olviden con el tiempo, pero me gustaría que nunca olvidases lo importante que has sido y eres para mí.
-No sé si conseguiré escribir todos los días, ni si siempre encontraré las palabras adecuadas para explicar lo que siento, pero sí quiero que tengas claro que cada página está escrita pensando en ti y con todo el cariño del mundo.
-Gracias por hacerme partícipe de tu vida, por tener esos detalles conmigo, por hacerme reír, por aguantar mis tonterías y por ser esa persona con la que me apetece compartir tantas cosas.
-Feliz 20 cumpleaños, mi niña. Espero que esta nueva década te traiga muchísimas cosas bonitas, que cumplas todos esos sueños que tienes en la cabeza y que nunca te falten motivos para sonreír.
-Y, si me dejas, me encantaría seguir siendo una de las personas que te acompañen en todos esos momentos.
-Te quiero muchísimo, amor. Y espero que estas páginas consigan recordártelo incluso en aquellos días en los que se me olvide decírtelo. ❤️`,dias:[
- {t:"Día 1",sub:"",txt:`Escribe aquí el día 1.
-Cada salto de línea es un párrafo nuevo.`,img:""},
- {t:"Día 2",sub:"",txt:`Escribe aquí el día 2.`,img:""},
- {t:"Día 3",sub:"",txt:`Escribe aquí el día 3.`,img:""}]};
+const LOCK={nombre:"Tu cumpleaños",fecha:"2026-12-15",titulo:"Tu cumpleaños",texto:""};
 const diasLock=()=>{const t=new Date(LOCK.fecha+"T00:00:00"),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5)};
 // ===== ÁLBUM ESPECIAL: ANIVERSARIO (se edita aquí) =====
 const ANIV={fecha:"31 de octubre de 2026",titulo:"Nuestro aniversario",momentos:[
@@ -793,32 +753,11 @@ function descCambio(e){const nuevo=e.cr&&e.cr===e.ts;
 function novedades(){const me=myId(),seen=getSeen(),L=S.entries.filter(e=>e.by&&e.by!==me&&e.ts>seen).sort((a,b)=>{const k=e=>e.date||ymd(new Date(e.ts));return k(a).localeCompare(k(b))||a.ts-b.ts});
   if(!L.length)return `<div class="card entry"><div class="meta">Novedades de ${PN()}</div><p style="color:var(--mute);margin:6px 0 0">Estás al día: no hay cambios nuevos.</p></div>`;
   return `<div class="card entry"><div class="meta">Novedades de ${PN()}</div>${L.slice(0,6).map(e=>`<div class="row"><span>${esc(descCambio(e))}</span></div>`).join("")}${L.length>6?`<p style="color:var(--mute);margin:8px 0 0">y ${L.length-6} más</p>`:""}<div class="acts"><button class="btn p" id="visto">Marcar como visto</button></div></div>`}
-// ===== LIBRO DEL CUMPLEAÑOS: sobre → carta → libro =====
+// ===== LIBRO DEL CUMPLEAÑOS (la interfaz está en libro-ui.js) =====
 function renderLibro(){
   $("#snow").style.display="none";const el=$("#app");
   if(el.firstElementChild&&el.firstElementChild.id==="lib")return;
-  const P=t=>t.split("\n").filter(x=>x.trim()).map(x=>`<p>${esc(x)}</p>`).join(""),L=LIBRO.carta.split("\n").filter(x=>x.trim()),D=LIBRO.dias;
-  const pages=[{k:"i"},...D.map((d,i)=>({k:"d",i})),{k:"f"}];let cur=0,busy=false;
-  el.innerHTML=`<div class="lbo" id="lib"><button class="x" id="lx">✕ Cerrar</button>
-  <div class="sc on" id="s1"><div class="env" id="env"><div class="bk"></div><div class="lt"></div><div class="fr"></div><div class="fl"></div><div class="sl">❤️</div></div><div class="hint">Toca el sobre para abrirlo</div></div>
-  <div class="sc" id="s2"><div class="pap carta"><h2>${esc(L[0])}</h2>${P(L.slice(1).join("\n"))}<div style="text-align:center"><button class="btn p" id="tobook">Abrir el libro 📖</button></div></div></div>
-  <div class="sc" id="s3"><div class="cov" id="cov"><div class="o">❤ ❤ ❤</div><h1>${esc(LIBRO.portada)}</h1><div class="o">DIARIO</div></div><div class="hint">Toca el libro para abrirlo</div>
-   <div class="rd" id="rd"><div class="pap lpg" id="pg"></div><div class="nav"><button id="pv">← Anterior</button><span id="pn"></span><button id="nx">Siguiente →</button></div></div></div></div>`;
-  const q=s=>el.querySelector(s),show=id=>{el.querySelectorAll(".sc").forEach(n=>n.classList.toggle("on",n.id===id));q("#lib").scrollTop=0};
-  const draw=()=>{const p=pages[cur],pg=q("#pg");
-    pg.innerHTML=p.k==="i"?`<h2>Índice</h2>${D.map((d,i)=>`<button class="ix" data-go="${i+1}">${esc(d.t)}${d.sub?" · "+esc(d.sub):""}</button>`).join("")}`
-    :p.k==="d"?`<h2>${esc(D[p.i].t)}</h2>${D[p.i].sub?`<div class="sub">${esc(D[p.i].sub)}</div>`:""}${D[p.i].img?`<img src="${esc(D[p.i].img)}" alt="">`:""}${P(D[p.i].txt)}`
-    :`<div style="text-align:center;margin-top:30%"><h2>${esc(LIBRO.fin)}</h2></div>`;
-    pg.scrollTop=0;q("#pn").textContent=cur+" / "+(pages.length-1);q("#pv").disabled=cur===0;q("#nx").disabled=cur===pages.length-1;
-    pg.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(+b.dataset.go))};
-  const go=n=>{if(busy||n<0||n>=pages.length||n===cur)return;busy=true;const pg=q("#pg");pg.style.setProperty("--d",n>cur?1:-1);pg.classList.add("out");
-    setTimeout(()=>{cur=n;draw();pg.classList.remove("out");pg.classList.add("in");setTimeout(()=>{pg.classList.remove("in");busy=false},350)},300)};
-  q("#env").onclick=()=>{const e=q("#env");if(e.classList.contains("open"))return;e.classList.add("open");q(".hint").style.opacity=0;setTimeout(()=>show("s2"),3100)};
-  q("#tobook").onclick=()=>show("s3");
-  q("#cov").onclick=()=>{const c=q("#cov");c.classList.add("go");q("#s3 .hint").style.display="none";setTimeout(()=>{c.style.display="none";q("#rd").classList.add("on");draw()},900)};
-  q("#pv").onclick=()=>go(cur-1);q("#nx").onclick=()=>go(cur+1);
-  let sx=0;const pgE=q("#pg");pgE.ontouchstart=e=>{sx=e.touches[0].clientX};pgE.ontouchend=e=>{const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1))};
-  q("#lx").onclick=()=>{view.album=null;render();scrollTo(0,0)};
+  abrirLibro(el,LIBRO,()=>{view.album=null;render();scrollTo(0,0)});
 }
 function renderAniv(){
   $("#snow").style.display="none";
