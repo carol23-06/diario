@@ -39,9 +39,9 @@ export function abrirLibro(el,LIBRO,onClose){
   const rows=[];for(let i=0;i<N;i+=per)rows.push(`<div class="row">${D.slice(i,i+per).map((d,k)=>book(d,i+k)).join("")}</div>`);
   el.innerHTML=`<div class="lbo" id="lib"><button class="x" id="lx">✕ Cerrar</button>
   <div class="sc on" id="s1"><div class="env" id="env"><div class="bk0"></div><div class="lt"></div><div class="fr"></div><div class="fl"></div><div class="sl">❤️</div></div><div class="hint" id="h1">Toca el sobre para abrirlo</div></div>
-  <div class="sc" id="s2"><div class="pap carta"><h2>${esc(L[0])}</h2>${P(L.slice(1).join("\n"))}<div style="text-align:center"><button class="lbtn" id="tolib">Ir a la biblioteca 📚</button></div></div></div>
+  <div class="sc" id="s2"><div class="pap carta"><h2>${esc(L[0])}</h2>${P(L.slice(1).join("\n"))}<div style="text-align:center"><button class="lbtn" id="tolib">Ir a la biblioteca</button></div></div></div>
   <div class="sc" id="s3"><div class="stit">${esc(LIBRO.biblioteca||"Tu biblioteca")}</div><div class="shelf">${rows.join("")}</div><div class="hint">Elige un libro</div></div>
-  <div class="sc" id="s4"><div class="rdw"><div class="pap lpg" id="pg"></div><div class="nav"><button id="pv"></button><button id="sh">📚 Biblioteca</button><button id="nx"></button></div></div></div></div>`;
+  <div class="sc" id="s4"><div class="rdw"><div class="pap lpg" id="pg"></div><div class="nav"><button id="pv"></button><button id="sh">Biblioteca</button><button id="nx"></button></div></div></div></div>`;
   const q=s=>el.querySelector(s),show=id=>{el.querySelectorAll(".sc").forEach(n=>n.classList.toggle("on",n.id===id));q("#lib").scrollTop=0};
   let cur=0,busy=false;
   const draw=()=>{const d=D[cur],pg=q("#pg");
